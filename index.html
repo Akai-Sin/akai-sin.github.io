@@ -119,6 +119,10 @@
   .phone-dialog[open]{animation:phone-dialog-enter .38s cubic-bezier(.2,.75,.25,1) both}
   .phone-dialog[open]::backdrop{animation:phone-backdrop-enter .30s ease-out both}
 }
+
+/* Email uses the same contact popup and entrance animation as phone. */
+.email-dialog{width:min(380px,calc(100% - 40px))}
+.email-dialog .email-address{font-size:clamp(12px,3.8vw,17px);letter-spacing:0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -163,7 +167,7 @@
 <a class="social" href="https://github.com/Akai-Sin" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg></a>
 <a class="social" href="https://www.facebook.com/akaisin216005" aria-label="Facebook" title="Facebook"><svg aria-hidden="true"><use href="#i-facebook"/></svg></a>
 <a class="social" href="https://discord.com/users/410381593660620810" aria-label="Discord" title="Discord"><svg aria-hidden="true"><use href="#i-discord"/></svg></a>
-<a class="social" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=trantrungtien216005%40gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Soạn email bằng Gmail" title="Soạn email bằng Gmail"><svg aria-hidden="true"><use href="#i-mail"/></svg></a>
+<button class="social" id="email-button" type="button" aria-label="Hiển thị địa chỉ email" title="Email" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-mail"/></svg></button>
 <button class="social" id="phone-button" type="button" aria-label="Hiển thị số điện thoại" title="Số điện thoại" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-handset"/></svg></button>
 </div>
 <div class="facts">
@@ -224,6 +228,7 @@
 <footer class="footer">© <span id="year">2026</span> <a href="https://github.com/Akai-Sin">Sin</a> · Personal Space</footer>
 </div>
 <dialog id="phone-dialog" class="phone-dialog" aria-labelledby="phone-heading"><svg class="phone-dialog-icon" aria-hidden="true"><use href="#i-handset"/></svg><h3 id="phone-heading">Số điện thoại</h3><p class="phone-number">0989701033</p><form method="dialog"><button type="submit" class="phone-close" autofocus>Đóng</button></form></dialog>
+<dialog id="email-dialog" class="phone-dialog email-dialog" aria-labelledby="email-heading"><svg class="phone-dialog-icon" aria-hidden="true"><use href="#i-mail"/></svg><h3 id="email-heading">Email</h3><p class="phone-number email-address">trantrungtien216005@gmail.com</p><form method="dialog"><button type="submit" class="phone-close" autofocus>Đóng</button></form></dialog>
 <script>
 (function(){
   // Continuous emission: independent of the completion of any falling petal.
@@ -257,13 +262,16 @@
   reducedMotion.addEventListener('change',syncSakura);
   document.addEventListener('visibilitychange',syncSakura);
   syncSakura();
-  const phoneDialog = document.getElementById('phone-dialog');
-  const phoneButton = document.getElementById('phone-button');
-  phoneButton.addEventListener('click',()=>phoneDialog.showModal());
-  phoneDialog.addEventListener('click',event=>{
-    if(event.target!==phoneDialog) return;
-    const bounds=phoneDialog.getBoundingClientRect();
-    if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom) phoneDialog.close();
+  // Shared contact dialog interactions.
+  ['phone','email'].forEach(kind=>{
+    const dialog=document.getElementById(kind+'-dialog');
+    const button=document.getElementById(kind+'-button');
+    button.addEventListener('click',()=>dialog.showModal());
+    dialog.addEventListener('click',event=>{
+      if(event.target!==dialog) return;
+      const bounds=dialog.getBoundingClientRect();
+      if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom) dialog.close();
+    });
   });
   document.querySelectorAll('.project-icon').forEach(img=>{const fallback=()=>{img.hidden=true;img.nextElementSibling.hidden=false};img.addEventListener('error',fallback);if(img.complete&&!img.naturalWidth)fallback()});
   const root=document.documentElement;
