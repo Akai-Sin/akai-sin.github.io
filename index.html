@@ -24,7 +24,14 @@
 @media(max-width:540px){.container{width:calc(100% - 30px)}.profile{padding-top:46px}.avatar-ring{width:112px;height:112px}h1{font-size:28px}.tab{font-size:11px;flex-direction:column;gap:4px;padding:8px 2px}.tabs{margin-top:28px}.grid{grid-template-columns:1fr}.cover{height:118px}.facts{margin-top:24px}.fact strong{font-size:13px}.footer{margin-top:30px}.info-card{padding:19px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.ambient i{display:none}}
 
 /* Programming skills: three items per row on all standard screen sizes */
-#skills .grid > .info-card:first-child{grid-column:1/-1}
+/* Keep all skill cards aligned to the same centered panel width. */
+#skills > .grid{grid-template-columns:minmax(0,1fr)}
+#skills > .grid > .info-card{grid-column:1/-1;width:100%}
+/* Center an unmatched final project card on desktop; preserve mobile layout. */
+@media(min-width:541px){
+  #projects > .grid > .project:last-child:nth-child(odd){grid-column:1/-1;width:calc((100% - 15px)/2);justify-self:center}
+}
+
 .programming-skills{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
 .programming-skills li{min-width:0;gap:6px}
 .programming-skills li div{min-width:0;overflow-wrap:anywhere}
