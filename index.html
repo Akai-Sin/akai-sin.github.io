@@ -64,6 +64,30 @@
 .direction-card .direction-points{list-style:disc;padding-left:19px;margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.8}
 .direction-card .direction-points li{display:list-item;padding-left:2px;margin:4px 0}
 .direction-card .direction-points li::marker{color:var(--primary)}
+
+/* Opening animation — Midnight Memory. CSS-only, non-blocking, no layout shifts. */
+@keyframes profile-entrance{
+  from{opacity:0;transform:translate3d(0,12px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes avatar-entrance{
+  from{opacity:0;transform:translate3d(0,8px,0) scale(.93)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .profile > .avatar-ring{animation:avatar-entrance .70s cubic-bezier(.2,.75,.25,1) .02s backwards}
+  .profile > h1{animation:profile-entrance .56s cubic-bezier(.2,.75,.25,1) .12s backwards}
+  .profile > .profile-alias{animation:profile-entrance .56s cubic-bezier(.2,.75,.25,1) .18s backwards}
+  .profile > .profile-real-name{animation:profile-entrance .56s cubic-bezier(.2,.75,.25,1) .23s backwards}
+  .profile > .profession{animation:profile-entrance .56s cubic-bezier(.2,.75,.25,1) .28s backwards}
+  .profile > .motto{animation:profile-entrance .56s cubic-bezier(.2,.75,.25,1) .34s backwards}
+  .profile > .socials{animation:profile-entrance .56s cubic-bezier(.2,.75,.25,1) .39s backwards}
+  .profile > .facts{animation:profile-entrance .56s cubic-bezier(.2,.75,.25,1) .44s backwards}
+  .profile > .github-button{animation:profile-entrance .56s cubic-bezier(.2,.75,.25,1) .50s backwards}
+  .profile > .theme{animation:profile-entrance .45s ease-out .10s backwards}
+  .container > main{animation:profile-entrance .64s cubic-bezier(.2,.75,.25,1) .54s backwards}
+  .container > .footer{animation:profile-entrance .50s ease-out .60s backwards}
+}
 </style>
 </head>
 <body>
