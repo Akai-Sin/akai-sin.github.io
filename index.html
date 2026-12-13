@@ -47,6 +47,11 @@
 .profile-alias{font-size:18px;font-weight:550;color:var(--text);margin-top:7px;line-height:1.4}
 .profile-real-name{font-size:14px;font-weight:500;color:var(--muted);margin-top:3px;line-height:1.5}
 .profile .profession{margin-top:10px}
+
+/* Personal introduction and closing quotation */
+#about .info-card.wide p{line-height:1.8}
+#about .info-card.wide p+p{margin-top:15px}
+.personal-quote{margin:22px 0 0;padding:10px 14px;border-left:2px solid var(--secondary);color:var(--muted);font-size:13px;line-height:1.9;overflow-wrap:anywhere;background:var(--soft);border-radius:0 8px 8px 0}
 </style>
 </head>
 <body>
@@ -135,10 +140,14 @@
 <section class="panel" id="about" role="tabpanel" aria-labelledby="tab-about">
 <div class="panel-heading"><h2>Một chút về mình</h2><p>Beyond the projects.</p></div>
 <div class="grid">
-<article class="info-card wide"><h3><svg aria-hidden="true"><use href="#i-user"/></svg> Giới thiệu</h3><p>Mình là Sin. Đây là một góc nhỏ trên Internet để lưu giữ những điều mình yêu thích, những dự án cá nhân và những trải nghiệm có ý nghĩa.</p><p>Mình thích sự đơn giản, những giao diện nhẹ nhàng và những sản phẩm mang lại giá trị trong cuộc sống hằng ngày.</p></article>
+<article class="info-card wide"><h3><svg aria-hidden="true"><use href="#i-user"/></svg> Giới thiệu</h3><p>Mình là Sin a.k.a Akai Sin tên thật là Trần Trung Tiến. Đây là một góc nhỏ để mình chia sẻ đôi chút về bản thân, lưu giữ những điều mình yêu thích, những dự án cá nhân và những trải nghiệm có ý nghĩa.</p>
+<p>Mình là một người yêu thích và đam mê công nghệ, luôn học hỏi, tìm tòi về lập trình hay các công cụ AI, AI Agent.</p>
+<p>Ngoài ra thì sở thích lớn nhất là đọc sách nhiều thể loại nhưng chủ yếu vẫn là tiểu thuyết (novel) Nhật Bản và cũng từ sở thích này mình đã phát triển một website có thể lưu trữ và đọc lại những câu chuyện, đó là NovelKioku.</p>
+<p>Thêm nữa là sở thích nghe nhạc nên mình cũng phát triển thêm một phần mềm nghe nhạc MusicKioku chất lượng cao streaming Youtube Music và Spotify, có thể tìm nguồn nhạc và nghe trực tiếp Lossless thông qua extension.</p>
+<p>Mình kể về bản thân cuối cùng vì mình là một người điềm tĩnh nhưng khá lập dị, có suy nghĩ và thế giới quan khác người nhưng để đánh giá khách quan thì vẫn có chiều sâu. Mình không mong một cuộc đời hào nhoáng, chỉ mong một cuộc sống bình yên.</p><blockquote class="personal-quote" lang="ja">「胸に閉じ込めて　鍵をかけてしまえば<br>あなたへの愛を　永遠にできるのかな」</blockquote></article>
 <article class="info-card"><h3><svg aria-hidden="true"><use href="#i-heart"/></svg> Sở thích</h3><ul class="items"><li><svg aria-hidden="true"><use href="#i-check"/></svg><div><b>Âm nhạc</b><small>Những giai điệu yêu thích</small></div></li><li><svg aria-hidden="true"><use href="#i-check"/></svg><div><b>Đọc sách & câu chuyện</b><small>Những khoảnh khắc bình dị</small></div></li><li><svg aria-hidden="true"><use href="#i-check"/></svg><div><b>Công nghệ</b><small>Khám phá và sáng tạo</small></div></li></ul></article>
 <article class="info-card"><h3><svg aria-hidden="true"><use href="#i-wave"/></svg> Định hướng</h3><ul class="items"><li><svg aria-hidden="true"><use href="#i-check"/></svg><div><b>Hiện tại</b><small>Học hỏi và hoàn thiện các dự án cá nhân.</small></div></li><li><svg aria-hidden="true"><use href="#i-check"/></svg><div><b>Tương lai</b><small>Tạo ra những sản phẩm hữu ích và có ý nghĩa.</small></div></li></ul></article>
-</div><p class="note">Nội dung giới thiệu mẫu.</p>
+</div>
 </section>
 </main>
 <footer class="footer">© <span id="year">2026</span> <a href="https://github.com/Akai-Sin">Sin</a> · Personal Space</footer>
