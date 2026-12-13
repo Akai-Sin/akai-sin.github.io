@@ -23,6 +23,10 @@
 .programming-skills li div{min-width:0;overflow-wrap:anywhere}
 .programming-skills small{font-size:11px}
 @media(max-width:540px){.programming-skills{gap:16px 8px}.programming-skills li{gap:4px}.programming-skills li svg{width:13px;height:13px}.programming-skills b{font-size:12px}.programming-skills small{font-size:10px}}
+
+/* Official project icons */
+.cover .project-icon{display:block;position:relative;z-index:1;width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(2,6,23,.32))}
+@media(max-width:540px){.cover .project-icon{width:80px;height:80px}}
 </style>
 </head>
 <body>
@@ -81,11 +85,11 @@
 <section class="panel" id="projects" role="tabpanel" aria-labelledby="tab-projects">
 <div class="panel-heading"><h2>Dự Án</h2><p>Small ideas, meaningful experiences.</p></div>
 <div class="grid">
-<a class="project" href="https://github.com/Akai-Sin/NovelKioku"><div class="cover"><svg aria-hidden="true"><use href="#i-book"/></svg></div><div class="project-body"><div class="project-top"><span class="category">Web · Reading</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></div><h3>NovelKioku</h3><p>Không gian lưu trữ và đọc những câu chuyện yêu thích.</p><span class="links">View project</span></div></a>
-<a class="project" href="https://github.com/Akai-Sin/MusicKioku"><div class="cover violet"><svg aria-hidden="true"><use href="#i-wave"/></svg></div><div class="project-body"><div class="project-top"><span class="category">Desktop · Music</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></div><h3>MusicKioku</h3><p>Ứng dụng nghe nhạc trên máy tính, dành cho trải nghiệm âm nhạc cá nhân.</p><span class="links">View project</span></div></a>
-<a class="project" href="https://github.com/Akai-Sin/MusicKioku-Android"><div class="cover violet"><svg aria-hidden="true"><use href="#i-phone"/></svg></div><div class="project-body"><div class="project-top"><span class="category">Mobile · Android</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></div><h3>MusicKioku Android</h3><p>Đưa trải nghiệm MusicKioku lên thiết bị di động.</p><span class="links">View project</span></div></a>
-<a class="project" href="https://github.com/Akai-Sin/FileLock"><div class="cover"><svg aria-hidden="true"><use href="#i-lock"/></svg></div><div class="project-body"><div class="project-top"><span class="category">Windows · Security</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></div><h3>FileLock</h3><p>Tiện ích bảo vệ tệp và thư mục cá nhân trên Windows.</p><span class="links">View project</span></div></a>
-<a class="project" href="https://github.com/Akai-Sin/Authen-App-Chrome-Extension"><div class="cover"><svg aria-hidden="true"><use href="#i-shield"/></svg></div><div class="project-body"><div class="project-top"><span class="category">Browser · 2FA</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></div><h3>Authen App</h3><p>Tiện ích trình duyệt quản lý mã xác thực hai yếu tố.</p><span class="links">View project</span></div></a>
+<a class="project" href="https://github.com/Akai-Sin/NovelKioku"><div class="cover"><img class="project-icon" src="https://raw.githubusercontent.com/Akai-Sin/NovelKioku/main/public/icon.png" alt="" width="88" height="88" decoding="async" referrerpolicy="no-referrer"><svg class="cover-fallback" aria-hidden="true" hidden><use href="#i-book"/></svg></div><div class="project-body"><div class="project-top"><span class="category">Web · Reading</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></div><h3>NovelKioku</h3><p>Không gian lưu trữ và đọc những câu chuyện yêu thích.</p><span class="links">View project</span></div></a>
+<a class="project" href="https://github.com/Akai-Sin/MusicKioku"><div class="cover violet"><img class="project-icon" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/assets/icon/icon.png" alt="" width="88" height="88" decoding="async" referrerpolicy="no-referrer"><svg class="cover-fallback" aria-hidden="true" hidden><use href="#i-wave"/></svg></div><div class="project-body"><div class="project-top"><span class="category">Desktop · Music</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></div><h3>MusicKioku</h3><p>Ứng dụng nghe nhạc trên máy tính, dành cho trải nghiệm âm nhạc cá nhân.</p><span class="links">View project</span></div></a>
+<a class="project" href="https://github.com/Akai-Sin/MusicKioku-Android"><div class="cover violet"><img class="project-icon" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku-Android/main/app/src/main/res/drawable/launcher.png" alt="" width="88" height="88" decoding="async" referrerpolicy="no-referrer"><svg class="cover-fallback" aria-hidden="true" hidden><use href="#i-phone"/></svg></div><div class="project-body"><div class="project-top"><span class="category">Mobile · Android</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></div><h3>MusicKioku Android</h3><p>Đưa trải nghiệm MusicKioku lên thiết bị di động.</p><span class="links">View project</span></div></a>
+<a class="project" href="https://github.com/Akai-Sin/FileLock"><div class="cover"><img class="project-icon" src="https://raw.githubusercontent.com/Akai-Sin/FileLock/main/assets/FileLock.ico" alt="" width="88" height="88" decoding="async" referrerpolicy="no-referrer"><svg class="cover-fallback" aria-hidden="true" hidden><use href="#i-lock"/></svg></div><div class="project-body"><div class="project-top"><span class="category">Windows · Security</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></div><h3>FileLock</h3><p>Tiện ích bảo vệ tệp và thư mục cá nhân trên Windows.</p><span class="links">View project</span></div></a>
+<a class="project" href="https://github.com/Akai-Sin/Authen-App-Chrome-Extension"><div class="cover"><img class="project-icon" src="https://raw.githubusercontent.com/Akai-Sin/Authen-App-Chrome-Extension/main/icons/icon128.png" alt="" width="88" height="88" decoding="async" referrerpolicy="no-referrer"><svg class="cover-fallback" aria-hidden="true" hidden><use href="#i-shield"/></svg></div><div class="project-body"><div class="project-top"><span class="category">Browser · 2FA</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></div><h3>Authen App</h3><p>Tiện ích trình duyệt quản lý mã xác thực hai yếu tố.</p><span class="links">View project</span></div></a>
 </div>
 </section>
 <!-- SKILLS: nội dung minh họa, chưa phải đánh giá năng lực cá nhân -->
@@ -118,6 +122,7 @@
 </div>
 <script>
 (function(){
+  document.querySelectorAll('.project-icon').forEach(img=>{const fallback=()=>{img.hidden=true;img.nextElementSibling.hidden=false};img.addEventListener('error',fallback);if(img.complete&&!img.naturalWidth)fallback()});
   const root=document.documentElement;
   const themeButton=document.getElementById('theme');
   function setTheme(value){
