@@ -97,6 +97,14 @@
   .container > main > .tabs{--reveal-delay:900ms}
   .container > main{--reveal-delay:1000ms}
 }
+
+.phone-dialog{width:min(330px,calc(100% - 40px));padding:25px;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);text-align:center;box-shadow:var(--shadow);margin:auto}
+.phone-dialog::backdrop{background:rgba(2,6,23,.68);backdrop-filter:blur(4px)}
+.phone-dialog-icon{width:28px;height:28px;color:var(--primary);margin-bottom:8px}
+.phone-dialog h3{font-size:16px;font-weight:600}
+.phone-dialog .phone-number{font-size:24px;font-weight:650;letter-spacing:.04em;margin:12px 0 20px;user-select:text}
+.phone-close{padding:9px 22px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+.phone-close:hover{border-color:var(--primary)}
 </style>
 </head>
 <body>
@@ -111,6 +119,7 @@
 <symbol id="i-play" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></symbol>
 <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5C9 3 5 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-2-1-6-1-9 1v15"/></symbol>
 <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4"/></symbol>
+<symbol id="i-handset" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.6 3.1a2 2 0 0 1-.5 2.1L7.9 10.2a16 16 0 0 0 5.9 5.9l1.3-1.3a2 2 0 0 1 2.1-.5l3.1.6a2 2 0 0 1 1.7 2Z"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M11 17h2"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
@@ -141,7 +150,7 @@
 <a class="social" href="https://www.facebook.com/akaisin216005" aria-label="Facebook" title="Facebook"><svg aria-hidden="true"><use href="#i-facebook"/></svg></a>
 <a class="social" href="https://discord.com/users/410381593660620810" aria-label="Discord" title="Discord"><svg aria-hidden="true"><use href="#i-discord"/></svg></a>
 <a class="social" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=trantrungtien216005%40gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Soạn email bằng Gmail" title="Soạn email bằng Gmail"><svg aria-hidden="true"><use href="#i-mail"/></svg></a>
-<span class="social" aria-disabled="true" role="link" aria-label="YouTube chưa cập nhật" title="YouTube — chưa cập nhật"><svg aria-hidden="true"><use href="#i-play"/></svg></span>
+<button class="social" id="phone-button" type="button" aria-label="Hiển thị số điện thoại" title="Số điện thoại" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-handset"/></svg></button>
 </div>
 <div class="facts">
 <div class="fact"><strong>21/6</strong><span>Ngày sinh</span></div>
@@ -200,6 +209,7 @@
 </main>
 <footer class="footer">© <span id="year">2026</span> <a href="https://github.com/Akai-Sin">Sin</a> · Personal Space</footer>
 </div>
+<dialog id="phone-dialog" class="phone-dialog" aria-labelledby="phone-heading"><svg class="phone-dialog-icon" aria-hidden="true"><use href="#i-handset"/></svg><h3 id="phone-heading">Số điện thoại</h3><p class="phone-number">0989701033</p><form method="dialog"><button type="submit" class="phone-close" autofocus>Đóng</button></form></dialog>
 <script>
 (function(){
   // Continuous emission: independent of the completion of any falling petal.
@@ -233,6 +243,14 @@
   reducedMotion.addEventListener('change',syncSakura);
   document.addEventListener('visibilitychange',syncSakura);
   syncSakura();
+  const phoneDialog = document.getElementById('phone-dialog');
+  const phoneButton = document.getElementById('phone-button');
+  phoneButton.addEventListener('click',()=>phoneDialog.showModal());
+  phoneDialog.addEventListener('click',event=>{
+    if(event.target!==phoneDialog) return;
+    const bounds=phoneDialog.getBoundingClientRect();
+    if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom) phoneDialog.close();
+  });
   document.querySelectorAll('.project-icon').forEach(img=>{const fallback=()=>{img.hidden=true;img.nextElementSibling.hidden=false};img.addEventListener('error',fallback);if(img.complete&&!img.naturalWidth)fallback()});
   const root=document.documentElement;
   const themeButton=document.getElementById('theme');
