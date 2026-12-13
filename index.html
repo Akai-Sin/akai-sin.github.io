@@ -16,7 +16,7 @@
 .sakura i{position:absolute;left:var(--x);top:-24px;width:var(--size);height:calc(var(--size) * .76);border-radius:80% 12% 76% 45% / 76% 22% 80% 45%;background:linear-gradient(135deg,#FFF5F8 2%,#FFD6E4 48%,#EEA9C1 100%);box-shadow:inset 0 0 2px #fff7,0 0 5px #F8BBD033;opacity:0;will-change:transform,opacity}
 .sakura i::after{content:"";position:absolute;inset:24% 22% 28% 26%;border-left:1px solid #fff5;border-radius:50%;transform:rotate(38deg)}
 .sakura i.falling{animation:sakura-fall var(--duration) linear var(--delay) 1 both}
-@keyframes sakura-fall{0%{transform:translate3d(0,-10px,0) rotate(-20deg) rotateY(0deg);opacity:0}8%{opacity:.64}25%{transform:translate3d(calc(var(--drift) * .65),26vh,0) rotate(calc(var(--spin) * .25)) rotateY(55deg)}50%{transform:translate3d(calc(var(--drift) * .15),52vh,0) rotate(calc(var(--spin) * .5)) rotateY(125deg);opacity:.70}75%{transform:translate3d(calc(var(--drift) * .85),78vh,0) rotate(calc(var(--spin) * .75)) rotateY(35deg)}90%{opacity:.54}100%{transform:translate3d(var(--drift),calc(100vh + 48px),0) rotate(var(--spin)) rotateY(0deg);opacity:0}}
+@keyframes sakura-fall{0%{transform:translate3d(0,-10px,0) rotate(-20deg) rotateY(0deg);opacity:0}3%{opacity:.64}25%{transform:translate3d(calc(var(--drift) * .65),26vh,0) rotate(calc(var(--spin) * .25)) rotateY(55deg)}50%{transform:translate3d(calc(var(--drift) * .15),52vh,0) rotate(calc(var(--spin) * .5)) rotateY(125deg);opacity:.70}75%{transform:translate3d(calc(var(--drift) * .85),78vh,0) rotate(calc(var(--spin) * .75)) rotateY(35deg)}90%{opacity:.54}100%{transform:translate3d(var(--drift),calc(100vh + 48px),0) rotate(var(--spin)) rotateY(0deg);opacity:0}}
 [data-theme=light] .sakura i{background:linear-gradient(135deg,#FFF0F5,#F7BDD0 60%,#E79AB6);box-shadow:inset 0 0 2px #fff7}
 @media(max-width:540px){.sakura i:nth-child(n+21){display:none}}
 @media(prefers-reduced-motion:reduce){.sakura{display:none}}
@@ -220,10 +220,10 @@
   petals.forEach((petal,index)=>{
     petal.addEventListener('animationend',event=>{
       if(event.target===petal && event.animationName==='sakura-fall'){
-        restartPetal(petal,random(.05,1.2));
+        restartPetal(petal,0);
       }
     });
-    restartPetal(petal,index===0?0:random(0,11));
+    restartPetal(petal,index===0?0:index*.22+random(0,.18));
   });
   document.querySelectorAll('.project-icon').forEach(img=>{const fallback=()=>{img.hidden=true;img.nextElementSibling.hidden=false};img.addEventListener('error',fallback);if(img.complete&&!img.naturalWidth)fallback()});
   const root=document.documentElement;
