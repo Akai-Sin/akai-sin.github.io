@@ -105,6 +105,20 @@
 .phone-dialog .phone-number{font-size:24px;font-weight:650;letter-spacing:.04em;margin:12px 0 20px;user-select:text}
 .phone-close{padding:9px 22px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
 .phone-close:hover{border-color:var(--primary)}
+
+/* Phone contact dialog entrance */
+@keyframes phone-dialog-enter{
+  from{opacity:0;transform:translateY(14px) scale(.94)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes phone-backdrop-enter{
+  from{opacity:0}
+  to{opacity:1}
+}
+@media(prefers-reduced-motion:no-preference){
+  .phone-dialog[open]{animation:phone-dialog-enter .38s cubic-bezier(.2,.75,.25,1) both}
+  .phone-dialog[open]::backdrop{animation:phone-backdrop-enter .30s ease-out both}
+}
 </style>
 </head>
 <body>
