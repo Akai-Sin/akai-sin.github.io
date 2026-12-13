@@ -66,7 +66,7 @@
 .direction-card .direction-points li{display:list-item;padding-left:2px;margin:4px 0}
 .direction-card .direction-points li::marker{color:var(--primary)}
 
-/* Opening reveal inspired by the reference: top origin, 60px travel, 2500ms duration. */
+/* Opening reveal — independent stages, matching the profile's current layout. */
 @keyframes profile-entrance{
   from{opacity:0;transform:translate3d(0,-60px,0)}
   to{opacity:1;transform:translate3d(0,0,0)}
@@ -80,22 +80,24 @@
   .profile > .motto,
   .profile > .socials,
   .profile > .facts > .fact,
-  .profile > .github-button,
-  .container > main > .tabs,
-  .container > main{
+  main > .tabs,
+  main > .panel.opening-panel{
     animation:profile-entrance 2500ms cubic-bezier(.5,0,0,1) var(--reveal-delay,400ms) backwards;
   }
   .profile > h1{--reveal-delay:500ms}
-  .profile > .profile-alias{--reveal-delay:500ms}
-  .profile > .profile-real-name{--reveal-delay:500ms}
-  .profile > .profession,.profile > .motto{--reveal-delay:600ms}
+  .profile > .profile-alias{--reveal-delay:540ms}
+  .profile > .profile-real-name{--reveal-delay:580ms}
+  .profile > .profession{--reveal-delay:620ms}
+  .profile > .motto{--reveal-delay:660ms}
   .profile > .socials{--reveal-delay:700ms}
-  .profile > .facts > .fact:nth-child(1){--reveal-delay:700ms}
-  .profile > .facts > .fact:nth-child(2){--reveal-delay:800ms}
-  .profile > .facts > .fact:nth-child(3){--reveal-delay:900ms}
-  .profile > .github-button{--reveal-delay:800ms}
-  .container > main > .tabs{--reveal-delay:900ms}
-  .container > main{--reveal-delay:1000ms}
+  .profile > .facts > .fact:nth-child(1){--reveal-delay:740ms}
+  .profile > .facts > .fact:nth-child(2){--reveal-delay:790ms}
+  .profile > .facts > .fact:nth-child(3){--reveal-delay:840ms}
+  main > .tabs{--reveal-delay:890ms}
+  main > .panel.opening-panel{--reveal-delay:990ms}
+}
+@media(prefers-reduced-motion:reduce){
+  .panel{animation:none}
 }
 
 .phone-dialog{width:min(330px,calc(100% - 40px));padding:25px;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);text-align:center;box-shadow:var(--shadow);margin:auto}
@@ -187,7 +189,7 @@
 <button class="tab" id="tab-education" role="tab" type="button" aria-controls="education" aria-selected="false"><svg aria-hidden="true"><use href="#i-school"/></svg>Học vấn</button>
 <button class="tab" id="tab-about" role="tab" type="button" aria-controls="about" aria-selected="false"><svg aria-hidden="true"><use href="#i-user"/></svg>Bản thân</button>
 </div>
-<section class="panel" id="projects" role="tabpanel" aria-labelledby="tab-projects">
+<section class="panel opening-panel" id="projects" role="tabpanel" aria-labelledby="tab-projects">
 <div class="panel-heading"><h2>Dự Án</h2><p>Small ideas, meaningful experiences.</p></div>
 <div class="grid">
 <a class="project" href="https://github.com/Akai-Sin/NovelKioku"><div class="cover"><img class="project-icon" src="https://raw.githubusercontent.com/Akai-Sin/NovelKioku/main/public/icon.png" alt="" width="88" height="88" decoding="async" referrerpolicy="no-referrer"><svg class="cover-fallback" aria-hidden="true" hidden><use href="#i-book"/></svg></div><div class="project-body"><div class="project-top"><span class="category">Web · Reading</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></div><h3>NovelKioku</h3><p>Không gian lưu trữ và đọc những câu chuyện yêu thích.</p><span class="links">View project</span></div></a>
@@ -289,6 +291,7 @@
   themeButton.addEventListener('click',()=>{const next=root.dataset.theme==='dark'?'light':'dark';setTheme(next);try{localStorage.setItem('sin-profile-theme',next)}catch{}});
   const tabs=Array.from(document.querySelectorAll('[role="tab"]'));
   function activate(tab,focus){
+    if(tab.id!=='tab-projects') document.getElementById('projects').classList.remove('opening-panel');
     tabs.forEach(item=>{const active=item===tab;item.setAttribute('aria-selected',String(active));item.tabIndex=active?0:-1;document.getElementById(item.getAttribute('aria-controls')).hidden=!active});
     if(focus)tab.focus();
   }
