@@ -13,8 +13,9 @@
 :root[data-theme=light]{color-scheme:light;--bg:#F4F5FD;--surface:#FFFFFF;--border:#DCE0EE;--primary:#5147BE;--secondary:#7652B2;--text:#263047;--muted:#56647A;--soft:rgba(99,102,241,.09);--shadow:0 16px 50px rgba(51,65,85,.08)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.6;isolation:isolate}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible{outline:2px solid var(--primary);outline-offset:4px}h1,h2,h3,p{margin:0}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}.defs{position:absolute;width:0;height:0;overflow:hidden}.ambient{position:fixed;z-index:-1;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% -12%,rgba(99,102,241,.17),transparent 53%),radial-gradient(ellipse at 95% 90%,rgba(167,139,250,.07),transparent 40%)}/* Sakura: pale pink falling petals, 28 on desktop and 20 on mobile. */
 .sakura{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;user-select:none}
-.sakura i{position:absolute;left:var(--x);top:-24px;width:var(--size);height:calc(var(--size) * .76);border-radius:80% 12% 76% 45% / 76% 22% 80% 45%;background:linear-gradient(135deg,#FFF5F8 2%,#FFD6E4 48%,#EEA9C1 100%);box-shadow:inset 0 0 2px #fff7,0 0 5px #F8BBD033;opacity:0;animation:sakura-fall var(--duration) linear var(--delay) infinite;will-change:transform,opacity}
+.sakura i{position:absolute;left:var(--x);top:-24px;width:var(--size);height:calc(var(--size) * .76);border-radius:80% 12% 76% 45% / 76% 22% 80% 45%;background:linear-gradient(135deg,#FFF5F8 2%,#FFD6E4 48%,#EEA9C1 100%);box-shadow:inset 0 0 2px #fff7,0 0 5px #F8BBD033;opacity:0;will-change:transform,opacity}
 .sakura i::after{content:"";position:absolute;inset:24% 22% 28% 26%;border-left:1px solid #fff5;border-radius:50%;transform:rotate(38deg)}
+.sakura i.falling{animation:sakura-fall var(--duration) linear var(--delay) 1 both}
 @keyframes sakura-fall{0%{transform:translate3d(0,-10px,0) rotate(-20deg) rotateY(0deg);opacity:0}8%{opacity:.64}25%{transform:translate3d(calc(var(--drift) * .65),26vh,0) rotate(calc(var(--spin) * .25)) rotateY(55deg)}50%{transform:translate3d(calc(var(--drift) * .15),52vh,0) rotate(calc(var(--spin) * .5)) rotateY(125deg);opacity:.70}75%{transform:translate3d(calc(var(--drift) * .85),78vh,0) rotate(calc(var(--spin) * .75)) rotateY(35deg)}90%{opacity:.54}100%{transform:translate3d(var(--drift),calc(100vh + 48px),0) rotate(var(--spin)) rotateY(0deg);opacity:0}}
 [data-theme=light] .sakura i{background:linear-gradient(135deg,#FFF0F5,#F7BDD0 60%,#E79AB6);box-shadow:inset 0 0 2px #fff7}
 @media(max-width:540px){.sakura i:nth-child(n+21){display:none}}
@@ -123,7 +124,7 @@
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-5 5 3 11 8 15 5-4 13-10 8-15z"/></symbol>
 </svg>
 <div class="ambient" aria-hidden="true"></div>
-<div class="sakura" aria-hidden="true"><i style="--x:3.0%;--size:8px;--duration:18s;--delay:0s;--drift:32px;--spin:240deg"></i><i style="--x:40.1%;--size:15px;--duration:29s;--delay:0.55s;--drift:-45px;--spin:-277deg"></i><i style="--x:77.3%;--size:13px;--duration:23s;--delay:1.15s;--drift:58px;--spin:314deg"></i><i style="--x:15.4%;--size:11px;--duration:34s;--delay:0.25s;--drift:-71px;--spin:-351deg"></i><i style="--x:52.5%;--size:9px;--duration:28s;--delay:1.85s;--drift:84px;--spin:388deg"></i><i style="--x:89.7%;--size:16px;--duration:22s;--delay:0.85s;--drift:-97px;--spin:-425deg"></i><i style="--x:27.8%;--size:14px;--duration:33s;--delay:2.65s;--drift:44px;--spin:462deg"></i><i style="--x:64.9%;--size:12px;--duration:27s;--delay:1.45s;--drift:-57px;--spin:-259deg"></i><i style="--x:3.0%;--size:10px;--duration:21s;--delay:3.4s;--drift:70px;--spin:296deg"></i><i style="--x:40.2%;--size:8px;--duration:32s;--delay:2.15s;--drift:-83px;--spin:-333deg"></i><i style="--x:77.3%;--size:15px;--duration:26s;--delay:4.3s;--drift:96px;--spin:370deg"></i><i style="--x:15.4%;--size:13px;--duration:20s;--delay:3.1s;--drift:-43px;--spin:-407deg"></i><i style="--x:52.6%;--size:11px;--duration:31s;--delay:5.2s;--drift:56px;--spin:444deg"></i><i style="--x:89.7%;--size:9px;--duration:25s;--delay:3.85s;--drift:-69px;--spin:-241deg"></i><i style="--x:27.8%;--size:16px;--duration:19s;--delay:6.1s;--drift:82px;--spin:278deg"></i><i style="--x:65.0%;--size:14px;--duration:30s;--delay:4.8s;--drift:-95px;--spin:-315deg"></i><i style="--x:3.1%;--size:12px;--duration:24s;--delay:7s;--drift:42px;--spin:352deg"></i><i style="--x:40.2%;--size:10px;--duration:18s;--delay:5.7s;--drift:-55px;--spin:-389deg"></i><i style="--x:77.3%;--size:8px;--duration:29s;--delay:8s;--drift:68px;--spin:426deg"></i><i style="--x:15.5%;--size:15px;--duration:23s;--delay:6.65s;--drift:-81px;--spin:-463deg"></i><i style="--x:52.6%;--size:13px;--duration:34s;--delay:8.6s;--drift:94px;--spin:260deg"></i><i style="--x:89.7%;--size:11px;--duration:28s;--delay:7.5s;--drift:-41px;--spin:-297deg"></i><i style="--x:27.9%;--size:9px;--duration:22s;--delay:9.5s;--drift:54px;--spin:334deg"></i><i style="--x:65.0%;--size:16px;--duration:33s;--delay:8.25s;--drift:-67px;--spin:-371deg"></i><i style="--x:3.1%;--size:14px;--duration:27s;--delay:10.3s;--drift:80px;--spin:408deg"></i><i style="--x:40.3%;--size:12px;--duration:21s;--delay:9.2s;--drift:-93px;--spin:-445deg"></i><i style="--x:77.4%;--size:10px;--duration:32s;--delay:11.2s;--drift:40px;--spin:242deg"></i><i style="--x:15.5%;--size:8px;--duration:26s;--delay:10.1s;--drift:-53px;--spin:-279deg"></i></div>
+<div class="sakura" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="container">
 <header class="profile">
 <button class="theme" id="theme" type="button" aria-label="Chuyển giao diện sáng" title="Đổi giao diện"><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
@@ -201,6 +202,29 @@
 </div>
 <script>
 (function(){
+  // Each petal is recycled with a fresh random trajectory, never mid-flight.
+  const petals = Array.from(document.querySelectorAll('.sakura i'));
+  const random = (min,max) => min + Math.random() * (max-min);
+  function restartPetal(petal,delay){
+    petal.classList.remove('falling');
+    const direction = Math.random() < .5 ? -1 : 1;
+    petal.style.setProperty('--x',random(1,98).toFixed(2)+'%');
+    petal.style.setProperty('--size',random(8,16).toFixed(1)+'px');
+    petal.style.setProperty('--duration',random(18,34).toFixed(2)+'s');
+    petal.style.setProperty('--delay',delay.toFixed(2)+'s');
+    petal.style.setProperty('--drift',(direction*random(30,100)).toFixed(1)+'px');
+    petal.style.setProperty('--spin',((Math.random()<.5?-1:1)*random(240,465)).toFixed(1)+'deg');
+    void petal.offsetWidth;
+    petal.classList.add('falling');
+  }
+  petals.forEach((petal,index)=>{
+    petal.addEventListener('animationend',event=>{
+      if(event.target===petal && event.animationName==='sakura-fall'){
+        restartPetal(petal,random(.05,1.2));
+      }
+    });
+    restartPetal(petal,index===0?0:random(0,11));
+  });
   document.querySelectorAll('.project-icon').forEach(img=>{const fallback=()=>{img.hidden=true;img.nextElementSibling.hidden=false};img.addEventListener('error',fallback);if(img.complete&&!img.naturalWidth)fallback()});
   const root=document.documentElement;
   const themeButton=document.getElementById('theme');
