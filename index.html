@@ -222,8 +222,8 @@
     petal.addEventListener('animationend',()=>petal.remove(),{once:true});
     petal.classList.add('falling');
     sakura.appendChild(petal);
-    // A steady stream, not synchronized batches. Average density ~32 / ~23.
-    sakuraTimer = window.setTimeout(emitPetal,mobile.matches?random(1000,1300):random(690,930));
+    // A steady stream, not synchronized batches. Average density ~35 / ~25.
+    sakuraTimer = window.setTimeout(emitPetal,mobile.matches?random(920,1180):random(630,850));
   }
   function syncSakura(){
     if(sakuraTimer !== null){window.clearTimeout(sakuraTimer);sakuraTimer=null;}
