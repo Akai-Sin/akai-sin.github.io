@@ -123,6 +123,9 @@
 /* Email uses the same contact popup and entrance animation as phone. */
 .email-dialog{width:min(380px,calc(100% - 40px))}
 .email-dialog .email-address{font-size:clamp(12px,3.8vw,17px);letter-spacing:0;overflow-wrap:anywhere}
+
+.email-dialog .email-address:has(+ .email-address){margin-bottom:6px}
+.email-dialog .email-address + .email-address{margin-top:6px}
 </style>
 </head>
 <body>
@@ -228,7 +231,8 @@
 <footer class="footer">© <span id="year">2026</span> <a href="https://github.com/Akai-Sin">Sin</a> · Personal Space</footer>
 </div>
 <dialog id="phone-dialog" class="phone-dialog" aria-labelledby="phone-heading"><svg class="phone-dialog-icon" aria-hidden="true"><use href="#i-handset"/></svg><h3 id="phone-heading">Số điện thoại</h3><p class="phone-number">0989701033</p><form method="dialog"><button type="submit" class="phone-close" autofocus>Đóng</button></form></dialog>
-<dialog id="email-dialog" class="phone-dialog email-dialog" aria-labelledby="email-heading"><svg class="phone-dialog-icon" aria-hidden="true"><use href="#i-mail"/></svg><h3 id="email-heading">Email</h3><p class="phone-number email-address">trantrungtien216005@gmail.com</p><form method="dialog"><button type="submit" class="phone-close" autofocus>Đóng</button></form></dialog>
+<dialog id="email-dialog" class="phone-dialog email-dialog" aria-labelledby="email-heading"><svg class="phone-dialog-icon" aria-hidden="true"><use href="#i-mail"/></svg><h3 id="email-heading">Email</h3><p class="phone-number email-address">trantrungtien216005@gmail.com</p>
+<p class="phone-number email-address">trantien216005@gmail.com</p><form method="dialog"><button type="submit" class="phone-close" autofocus>Đóng</button></form></dialog>
 <script>
 (function(){
   // Continuous emission: independent of the completion of any falling petal.
