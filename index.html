@@ -34,6 +34,12 @@
 /* Official project icons */
 .cover .project-icon{display:block;position:relative;z-index:1;width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(2,6,23,.32))}
 @media(max-width:540px){.cover .project-icon{width:80px;height:80px}}
+
+/* Corner blossom, inspired by NovelKioku's lavender sakura motif. */
+.sakura-branch{position:absolute;top:0;left:0;width:clamp(150px,23vw,300px);height:auto;z-index:0;pointer-events:none;user-select:none;opacity:.82;overflow:hidden;filter:drop-shadow(0 3px 14px rgba(139,133,207,.13))}
+.container{position:relative;z-index:1}
+[data-theme=light] .sakura-branch{opacity:.72}
+@media(max-width:540px){.sakura-branch{width:clamp(115px,35vw,165px);opacity:.76}}
 </style>
 </head>
 <body>
@@ -59,6 +65,49 @@
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-5 5 3 11 8 15 5-4 13-10 8-15z"/></symbol>
 </svg>
 <div class="ambient" aria-hidden="true"></div>
+<svg class="sakura-branch" viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="branch-wood" x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox"><stop stop-color="#55547D"/><stop offset="1" stop-color="#AAA8DD"/></linearGradient>
+  <linearGradient id="branch-bloom" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F1EAFF"/><stop offset=".56" stop-color="#C5BDF0"/><stop offset="1" stop-color="#9C96CF"/></linearGradient>
+  <g id="branch-flower">
+    <g fill="url(#branch-bloom)" stroke="#DED7FF" stroke-width=".35">
+      <path d="M0 0C-7-3-11-12-6-18Q-3-21 0-17Q3-21 6-18C11-12 7-3 0 0Z"/>
+      <path d="M0 0C-7-3-11-12-6-18Q-3-21 0-17Q3-21 6-18C11-12 7-3 0 0Z" transform="rotate(72)"/>
+      <path d="M0 0C-7-3-11-12-6-18Q-3-21 0-17Q3-21 6-18C11-12 7-3 0 0Z" transform="rotate(144)"/>
+      <path d="M0 0C-7-3-11-12-6-18Q-3-21 0-17Q3-21 6-18C11-12 7-3 0 0Z" transform="rotate(216)"/>
+      <path d="M0 0C-7-3-11-12-6-18Q-3-21 0-17Q3-21 6-18C11-12 7-3 0 0Z" transform="rotate(288)"/>
+    </g>
+    <g stroke="#7873AD" stroke-width=".8" opacity=".8"><path d="M0 0L0-8M0 0L7-3M0 0L5 6M0 0L-5 6M0 0L-7-3"/></g>
+    <circle r="3.2" fill="#9B91CA"/><circle r="1.4" fill="#F1E6FF"/>
+  </g>
+  <g id="branch-bud"><path d="M0 0Q-9-8-4-16Q5-14 7-7Q5-1 0 0" fill="#B9B0E2"/><path d="M0 0L1-8" stroke="#7774A8" stroke-width=".8"/></g>
+</defs>
+<g fill="none" stroke="url(#branch-wood)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-14 169C20 130 50 112 82 91C120 66 160 54 208 32C235 20 256 10 279-9" stroke-width="7"/>
+  <path d="M19 135C39 94 42 55 74 18L94-8" stroke-width="4"/>
+  <path d="M77 95C101 108 135 111 167 96L197 75" stroke-width="4"/>
+  <path d="M133 65C146 43 148 19 159-8" stroke-width="3.5"/>
+  <path d="M184 43C210 50 237 44 263 26" stroke-width="3"/>
+  <path d="M49 76L23 48M104 104L120 134M155 30L180 17M228 44L243 59M31 111L7 101" stroke-width="2"/>
+</g>
+<g opacity=".96">
+  <use href="#branch-flower" transform="translate(40 78) rotate(-20) scale(.96)"/>
+  <use href="#branch-flower" transform="translate(72 32) rotate(18) scale(1.02)"/>
+  <use href="#branch-flower" transform="translate(88 91) rotate(14) scale(1.08)"/>
+  <use href="#branch-flower" transform="translate(131 61) rotate(-12) scale(1.15)"/>
+  <use href="#branch-flower" transform="translate(151 103) rotate(24) scale(.86)"/>
+  <use href="#branch-flower" transform="translate(174 22) rotate(-15) scale(.96)"/>
+  <use href="#branch-flower" transform="translate(211 38) rotate(8) scale(1.05)"/>
+  <use href="#branch-flower" transform="translate(260 15) rotate(-22) scale(.86)"/>
+  <use href="#branch-flower" transform="translate(22 122) rotate(13) scale(.78)"/>
+  <use href="#branch-bud" transform="translate(23 48) rotate(-48) scale(.85)"/>
+  <use href="#branch-bud" transform="translate(120 134) rotate(155) scale(.8)"/>
+  <use href="#branch-bud" transform="translate(195 76) rotate(40) scale(.8)"/>
+  <use href="#branch-bud" transform="translate(242 59) rotate(110) scale(.82)"/>
+  <use href="#branch-bud" transform="translate(7 101) rotate(-70) scale(.68)"/>
+</g>
+<g fill="#C9BFEF" opacity=".78"><path d="M79 151q-10-4-9-12q11-1 13 8z"/><path d="M186 116q-8-7-3-14q10 2 9 11z"/><path d="M244 87q-9-3-8-10q10-4 13 4z"/></g>
+</svg>
 <div class="sakura" aria-hidden="true"><i style="--x:4%;--size:11px;--duration:19s;--delay:-6s;--drift:58px;--spin:290deg"></i><i style="--x:13%;--size:8px;--duration:23s;--delay:-17s;--drift:-48px;--spin:-260deg"></i><i style="--x:23%;--size:13px;--duration:26s;--delay:-11s;--drift:84px;--spin:330deg"></i><i style="--x:34%;--size:10px;--duration:21s;--delay:-4s;--drift:-65px;--spin:-310deg"></i><i style="--x:44%;--size:15px;--duration:29s;--delay:-21s;--drift:72px;--spin:410deg"></i><i style="--x:53%;--size:9px;--duration:20s;--delay:-14s;--drift:-52px;--spin:-280deg"></i><i style="--x:64%;--size:12px;--duration:25s;--delay:-8s;--drift:64px;--spin:360deg"></i><i style="--x:75%;--size:8px;--duration:28s;--delay:-24s;--drift:-70px;--spin:-380deg"></i><i style="--x:84%;--size:14px;--duration:23s;--delay:-13s;--drift:-60px;--spin:300deg"></i><i style="--x:95%;--size:10px;--duration:30s;--delay:-18s;--drift:-84px;--spin:-350deg"></i><i style="--x:30%;--size:7px;--duration:32s;--delay:-28s;--drift:45px;--spin:280deg"></i><i style="--x:70%;--size:10px;--duration:34s;--delay:-30s;--drift:-45px;--spin:-320deg"></i></div>
 <div class="container">
 <header class="profile">
