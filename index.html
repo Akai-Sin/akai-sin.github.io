@@ -65,28 +65,36 @@
 .direction-card .direction-points li{display:list-item;padding-left:2px;margin:4px 0}
 .direction-card .direction-points li::marker{color:var(--primary)}
 
-/* Opening animation — Midnight Memory. CSS-only, non-blocking, no layout shifts. */
+/* Opening reveal inspired by the reference: top origin, 60px travel, 2500ms duration. */
 @keyframes profile-entrance{
-  from{opacity:0;transform:translate3d(0,12px,0)}
+  from{opacity:0;transform:translate3d(0,-60px,0)}
   to{opacity:1;transform:translate3d(0,0,0)}
 }
-@keyframes avatar-entrance{
-  from{opacity:0;transform:translate3d(0,8px,0) scale(.93)}
-  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
-}
 @media(prefers-reduced-motion:no-preference){
-  .profile > .avatar-ring{animation:avatar-entrance .70s cubic-bezier(.2,.75,.25,1) .02s backwards}
-  .profile > h1{animation:profile-entrance .56s cubic-bezier(.2,.75,.25,1) .12s backwards}
-  .profile > .profile-alias{animation:profile-entrance .56s cubic-bezier(.2,.75,.25,1) .18s backwards}
-  .profile > .profile-real-name{animation:profile-entrance .56s cubic-bezier(.2,.75,.25,1) .23s backwards}
-  .profile > .profession{animation:profile-entrance .56s cubic-bezier(.2,.75,.25,1) .28s backwards}
-  .profile > .motto{animation:profile-entrance .56s cubic-bezier(.2,.75,.25,1) .34s backwards}
-  .profile > .socials{animation:profile-entrance .56s cubic-bezier(.2,.75,.25,1) .39s backwards}
-  .profile > .facts{animation:profile-entrance .56s cubic-bezier(.2,.75,.25,1) .44s backwards}
-  .profile > .github-button{animation:profile-entrance .56s cubic-bezier(.2,.75,.25,1) .50s backwards}
-  .profile > .theme{animation:profile-entrance .45s ease-out .10s backwards}
-  .container > main{animation:profile-entrance .64s cubic-bezier(.2,.75,.25,1) .54s backwards}
-  .container > .footer{animation:profile-entrance .50s ease-out .60s backwards}
+  .profile > .avatar-ring,
+  .profile > h1,
+  .profile > .profile-alias,
+  .profile > .profile-real-name,
+  .profile > .profession,
+  .profile > .motto,
+  .profile > .socials,
+  .profile > .facts > .fact,
+  .profile > .github-button,
+  .container > main > .tabs,
+  .container > main{
+    animation:profile-entrance 2500ms cubic-bezier(.5,0,0,1) var(--reveal-delay,400ms) backwards;
+  }
+  .profile > h1{--reveal-delay:500ms}
+  .profile > .profile-alias{--reveal-delay:500ms}
+  .profile > .profile-real-name{--reveal-delay:500ms}
+  .profile > .profession,.profile > .motto{--reveal-delay:600ms}
+  .profile > .socials{--reveal-delay:700ms}
+  .profile > .facts > .fact:nth-child(1){--reveal-delay:700ms}
+  .profile > .facts > .fact:nth-child(2){--reveal-delay:800ms}
+  .profile > .facts > .fact:nth-child(3){--reveal-delay:900ms}
+  .profile > .github-button{--reveal-delay:800ms}
+  .container > main > .tabs{--reveal-delay:900ms}
+  .container > main{--reveal-delay:1000ms}
 }
 </style>
 </head>
