@@ -172,8 +172,7 @@ section{margin-bottom:108px}
 .viewtabs svg{width:15px;height:15px}
 #player .row #count{margin-left:auto}
 @media(prefers-reduced-motion:no-preference){#lyricsPane,#queuePane{animation:show-item .24s ease-out}}
-#lyricsPane p,#hint{font-size:14px;color:var(--mute);margin:16px 0}
-#hint{border:1px dashed var(--line);border-radius:14px;padding:16px}
+#lyricsPane p{font-size:14px;color:var(--mute);margin:16px 0}
 #player.dragging{border-color:var(--pink)}
 #notice{color:var(--tone);font-size:14px;overflow-wrap:anywhere}
 @media(max-width:760px){
@@ -432,7 +431,7 @@ nav .identity{display:flex;align-items:center;gap:16px}
 <div>
 <div id="queuePane" hidden><div id="queue"></div>
 <button id="clearLocal" class="chip" hidden data-vi="Bỏ nhạc trên máy khỏi hàng đợi">Clear local tracks</button>
-<p id="hint" data-vi="Mỗi bài nghe thử dài 30 giây. Thả tối đa 5 tệp nhạc vào đây để nghe trên thiết bị. Tệp của bạn không được tải lên.">Two 30-second previews. Drop up to 5 tracks here to play locally. Your files stay on this device.</p></div>
+</div>
 <div id="lyricsPane">
 <span class="label pane-title" data-vi="Lời đồng bộ">Synced lyrics</span>
 <div id="emptyLyrics">
