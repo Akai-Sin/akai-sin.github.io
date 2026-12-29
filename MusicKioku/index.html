@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MusicKioku — Trình phát nhạc cho máy tính</title>
-<meta name="description" content="Nghe YouTube Music và Spotify trong MusicKioku. Lời bài hát đồng bộ, AutoMix và âm thanh Bit-Perfect trên Windows, Linux và macOS.">
+<title data-vi="MusicKioku — Trình phát nhạc cho máy tính">MusicKioku — Desktop Music Player</title>
+<meta name="description" data-vi="Nghe YouTube Music và Spotify trong MusicKioku. Lời bài hát đồng bộ, AutoMix và âm thanh Bit-Perfect trên Windows, Linux và macOS." content="Listen to YouTube Music and Spotify in MusicKioku with synced lyrics, AutoMix and bit-perfect audio on Windows, Linux and macOS.">
 <link rel="icon" href="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/assets/icon/icon.png">
 <style>
 *{box-sizing:border-box}
@@ -79,52 +79,66 @@ nav{height:60px}.btn,nav .btn{font-size:13px;padding:10px 14px}.modes{gap:6px}.c
 .deck{grid-template-columns:1fr;padding:20px;gap:16px;text-align:center}.disc{width:96px;margin:auto}.row{padding:14px}
 section{margin-bottom:70px}#download{padding:30px 14px}summary{font-size:16px}#download .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{animation:none!important}}
+#language[hidden]{display:none}
+nav .identity{display:flex;align-items:center;gap:16px}
+#language{border-radius:24px;padding:7px 12px;color:#dacaff;font-size:13px;min-height:40px}
+@media(min-width:851px) and (max-width:970px){.group{gap:14px}nav .identity{gap:8px}#language span{display:none}#language:after{content:attr(data-short)}}
+@media(max-width:600px){
+ nav,nav .identity{gap:8px}
+ #language{padding:7px 10px;gap:5px}
+ #language span{display:none}
+ #language:after{content:attr(data-short)}
+ nav .btn{padding:9px 11px;gap:5px}
+}
+@media(max-width:370px){nav .btn svg,.brand img{display:none}}
 </style>
 <body id="top">
 <canvas id="sky" aria-hidden="true"></canvas>
 <header><nav>
-<a class="brand" href="#top"><img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/assets/icon/icon.png" alt="">MusicKioku</a>
-<div class="group"><a href="#player">Nghe thử</a><a href="#screens">Giao diện</a><a href="#faq">FAQ</a><a href="https://github.com/Akai-Sin/MusicKioku">GitHub ↗︎</a></div>
-<a class="btn primary" href="#download"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> Tải về</a>
+<div class="identity">
+<button id="language" type="button" lang="vi" data-short="VI" aria-label="Tiếng Việt" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><span>Tiếng Việt</span></button>
+<a class="brand" href="#top"><img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/assets/icon/icon.png" alt="">MusicKioku</a></div>
+<div class="group"><a href="#player" data-vi="Nghe thử">Try the player</a><a href="#screens" data-vi="Giao diện">Showcase</a><a href="#faq">FAQ</a><a href="https://github.com/Akai-Sin/MusicKioku">GitHub ↗︎</a></div>
+<a class="btn primary" href="#download"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> <span data-vi="Tải về">Download</span></a>
 </nav></header>
 <main>
 <div class="hero">
 <div>
 <div class="label">Windows · Linux · macOS</div>
-<h1>Hai dịch vụ.<br>Một nơi để<br><em>nghe nhạc.</em></h1>
-<p>Nghe YouTube Music và Spotify trong MusicKioku. Hát theo lời nhạc đồng bộ, chuyển bài mượt mà với AutoMix và thưởng thức âm thanh Bit-Perfect.</p>
-<div class="actions"><a class="btn primary" href="#download"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> Tải MusicKioku</a><a class="btn" href="https://github.com/Akai-Sin/MusicKioku"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Mã nguồn</a></div>
-<div class="modes"><span>NỀN</span><button class="chip">Sao đêm</button><button class="chip">Hoa anh đào</button><button class="chip">Lưới điểm</button><button class="chip">Tắt</button></div>
+<h1><span data-vi="Hai dịch vụ.">Two services.</span><br><span data-vi="Một nơi để">One place</span><br><em data-vi="nghe nhạc.">to listen.</em></h1>
+<p data-vi="Nghe YouTube Music và Spotify trong MusicKioku. Hát theo lời nhạc đồng bộ, chuyển bài mượt mà với AutoMix và thưởng thức âm thanh Bit-Perfect.">Listen to YouTube Music and Spotify in MusicKioku. Sing along with synced lyrics, blend tracks with AutoMix and enjoy bit-perfect audio.</p>
+<div class="actions"><a class="btn primary" href="#download"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> <span data-vi="Tải MusicKioku">Download MusicKioku</span></a><a class="btn" href="https://github.com/Akai-Sin/MusicKioku"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg><span data-vi="Mã nguồn">Source code</span></a></div>
+<div class="modes"><span data-vi="NỀN">BACKGROUND</span><button class="chip" data-vi="Sao đêm">Stars</button><button class="chip" data-vi="Hoa anh đào">Cherry blossoms</button><button class="chip" data-vi="Lưới điểm">Dot grid</button><button class="chip" data-vi="Tắt">Off</button></div>
 </div>
 <div class="art" aria-hidden="true"><img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/assets/icon/icon.png" alt=""><b>✦</b><b>✦</b></div>
 </div>
 <section id="player" class="panel">
-<div class="row"><span class="label">Nghe thử trên web</span><button class="chip" id="pick">＋ Chọn tệp nhạc</button></div>
+<div class="row"><span class="label" data-vi="Nghe thử trên web">Web player</span><button class="chip" id="pick" data-vi="＋ Chọn tệp nhạc">＋ Choose audio</button></div>
 <input type="file" accept="audio/*" hidden id="file">
 <div class="deck"><div class="disc"><img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/assets/icon/icon.png" alt=""></div><div>
-<div id="track" aria-live="polite">Chọn hoặc thả một bài hát vào đây</div>
-<small>Nhạc được phát ngay trên thiết bị, không tải lên máy chủ.</small>
+<div id="track" aria-live="polite" data-vi="Chọn hoặc thả một bài hát vào đây">Choose a song or drop it here</div>
+<small data-vi="Nhạc được phát ngay trên thiết bị, không tải lên máy chủ.">Your music plays on your device. No files are uploaded.</small>
 <audio controls></audio></div></div>
 </section>
-<section id="screens"><span class="label">Bên trong MusicKioku</span><h2>Giao diện ứng dụng</h2>
+<section id="screens"><span class="label" data-vi="Bên trong MusicKioku">Inside MusicKioku</span><h2 data-vi="Giao diện ứng dụng">Showcase</h2>
 <div id="tabs"></div>
-<button id="preview" class="panel" aria-label="Phóng to ảnh"><img width="1200" height="780" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/docs/screenshots/jane-doe.png" alt="Lời bài hát"></button>
-<dialog><img alt=""><button aria-label="Đóng">✕</button></dialog>
+<button id="preview" class="panel" aria-label="Enlarge screenshot"><img width="1200" height="780" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/docs/screenshots/jane-doe.png" alt="Lyrics"></button>
+<dialog><img alt=""><button aria-label="Close">✕</button></dialog>
 </section>
-<section id="faq"><span class="label">FAQ</span><h2>Câu hỏi thường gặp</h2>
-<details><summary>MusicKioku có miễn phí không?</summary><p>MusicKioku là phần mềm miễn phí, mã nguồn mở theo giấy phép GPL-3.0. Các dịch vụ nghe nhạc có điều kiện sử dụng riêng.</p></details>
-<details><summary>AutoMix hoạt động thế nào?</summary><p>AutoMix chuyển tiếp giữa hai bài bằng cách giảm dần âm lượng bài đang phát và tăng dần âm lượng bài tiếp theo. Bạn có thể chọn chế độ chuyển bài trong hàng đợi.</p></details>
-<details><summary>Làm sao để nghe nhạc FLAC?</summary><p>Cài tiện ích mở rộng hỗ trợ FLAC và thiết lập nguồn nhạc tương thích. Khả năng phát lossless phụ thuộc vào nguồn của từng bài.</p></details>
-<details><summary>Trình phát trên trang có gì khác ứng dụng?</summary><p>Trên web, bạn có thể nghe tệp nhạc mà trình duyệt hỗ trợ. Để dùng YouTube Music, Spotify, AutoMix và lời bài hát đồng bộ, hãy tải ứng dụng cho máy tính.</p></details>
+<section id="faq"><span class="label">FAQ</span><h2 data-vi="Câu hỏi thường gặp">Frequently asked questions</h2>
+<details><summary data-vi="MusicKioku có miễn phí không?">Is MusicKioku free?</summary><p data-vi="MusicKioku là phần mềm miễn phí, mã nguồn mở theo giấy phép GPL-3.0. Các dịch vụ nghe nhạc có điều kiện sử dụng riêng.">MusicKioku is free and open source under the GPL-3.0 license. Each streaming service has its own terms of use.</p></details>
+<details><summary data-vi="AutoMix hoạt động thế nào?">How does AutoMix work?</summary><p data-vi="AutoMix chuyển tiếp giữa hai bài bằng cách giảm dần âm lượng bài đang phát và tăng dần âm lượng bài tiếp theo. Bạn có thể chọn chế độ chuyển bài trong hàng đợi.">AutoMix fades out the current track as it fades in the next one. You can choose a transition mode in the queue.</p></details>
+<details><summary data-vi="Làm sao để nghe nhạc FLAC?">How can I play FLAC files?</summary><p data-vi="Cài tiện ích mở rộng hỗ trợ FLAC và thiết lập nguồn nhạc tương thích. Khả năng phát lossless phụ thuộc vào nguồn của từng bài.">Install an extension that supports FLAC and set up a compatible music source. Lossless playback depends on the source available for each track.</p></details>
+<details><summary data-vi="Trình phát trên trang có gì khác ứng dụng?">How does the web player differ from the desktop app?</summary><p data-vi="Trên web, bạn có thể nghe tệp nhạc mà trình duyệt hỗ trợ. Để dùng YouTube Music, Spotify, AutoMix và lời bài hát đồng bộ, hãy tải ứng dụng cho máy tính.">The web player plays local audio files supported by your browser. Download the desktop app for YouTube Music, Spotify, AutoMix and synced lyrics.</p></details>
 </section>
-<section id="download" class="panel"><span class="label">Mã nguồn mở · GPL-3.0</span><h2>Tải <em>MusicKioku</em></h2>
+<section id="download" class="panel"><span class="label" data-vi="Mã nguồn mở · GPL-3.0">Open source · GPL-3.0</span><h2><span data-vi="Tải">Download</span> <em>MusicKioku</em></h2>
 <div class="actions"><a class="btn primary" href="https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Setup.exe"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> Windows x64</a>
 <a class="btn primary" href="https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku_amd64.deb"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> Linux x64</a>
 <a class="btn primary" href="https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku_arm64.deb"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> Linux ARM64</a>
 <a class="btn primary" href="https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-macOS.dmg"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> macOS</a></div>
-<a href="https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku">Xem tất cả gói tải và mã kiểm tra SHA-256 ↗︎</a></section>
+<a href="https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku" data-vi="Xem tất cả gói tải và mã kiểm tra SHA-256 ↗︎">View all downloads and SHA-256 checksums ↗︎</a></section>
 </main>
-<footer><span>MusicKioku · Akai Sin</span><a href="https://github.com/Akai-Sin/MusicKioku/issues">Báo lỗi ↗︎</a><a href="#top">Về đầu trang ↑</a></footer>
+<footer><span>MusicKioku · Akai Sin</span><a href="https://github.com/Akai-Sin/MusicKioku/issues" data-vi="Báo lỗi ↗︎">Report a bug ↗︎</a><a href="#top" data-vi="Về đầu trang ↑">Back to top ↑</a></footer>
 <script>
 const $=s=>document.querySelector(s);
 document.querySelectorAll('a[href^="https"]').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
@@ -160,23 +174,57 @@ function play(f){
  if(!f)return;
  if(player.src)URL.revokeObjectURL(player.src);
  player.src=URL.createObjectURL(f);track.textContent=f.name;
- player.play().catch(()=>{if(player.error)track.textContent='Không phát được tệp này. Hãy chọn tệp âm thanh khác.'});
+ player.play().catch(()=>{if(player.error)showTrackError()});
 }
 file.onchange=()=>{play(file.files[0]);file.value=''};
 $('#player').ondragover=e=>e.preventDefault();
 $('#player').ondrop=e=>{e.preventDefault();play(e.dataTransfer.files[0])};
 player.onplay=()=>$('.disc').style.animationPlayState='running';
 player.onpause=()=>$('.disc').style.animationPlayState='paused';
+const shotLabels=['Lyrics','Home','AutoMix','Bit-Perfect','Song info','Playlist','Extensions'];
 const shots=[['Lời bài hát','jane-doe'],['Trang chủ','youtube-music-home'],['AutoMix','queue-mix-modes'],['Bit-Perfect','sound-bit-perfect'],['Thông tin bài hát','song-info-stream'],['Playlist','j-pop-playlist'],['Tiện ích','extension-store-pair']];
 const pic=$('#preview img'),dialog=$('dialog');
 shots.forEach(([name,path],i)=>{
- const b=document.createElement('button');b.className='chip';b.textContent=name;b.setAttribute('aria-pressed',i===0);
+ const b=document.createElement('button');b.className='chip';b.dataset.vi=name;b.textContent=shotLabels[i];b.setAttribute('aria-pressed',i===0);
  b.onclick=()=>{
  $('#tabs [aria-pressed=true]').setAttribute('aria-pressed',false);b.setAttribute('aria-pressed',true);
- pic.src='https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/docs/screenshots/'+path+'.png';pic.alt=name;
+ pic.src='https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/docs/screenshots/'+path+'.png';pic.alt=b.textContent;
  };$('#tabs').append(b)
 });
 $('#preview').onclick=()=>{$('dialog img').src=pic.src;$('dialog img').alt=pic.alt;dialog.showModal()};
 dialog.onclick=()=>dialog.close();
+const language=$('#language'),description=$('meta[name=description]');
+const englishDescription=description.content;
+const labels=Array.from(document.querySelectorAll('[data-vi]:not(meta)'),el=>[el,el.textContent]);
+const preference='MusicKioku.language';
+function showTrackError(){
+ track.textContent=document.documentElement.lang==='vi'
+  ? 'Không phát được tệp này. Hãy chọn tệp âm thanh khác.'
+  : 'Unable to play this file. Please choose another audio file.';
+}
+function setLanguage(lang){
+ const vi=lang==='vi';
+ document.documentElement.lang=lang;
+ description.content=vi?description.dataset.vi:englishDescription;
+ for(const [el,english] of labels){
+  if(el===track&&player.src)continue;
+  el.textContent=vi?el.dataset.vi:english;
+ }
+ if(player.error)showTrackError();
+ pic.alt=$('#tabs [aria-pressed=true]').textContent;
+ $('#preview').setAttribute('aria-label',vi?'Phóng to ảnh':'Enlarge screenshot');
+ $('dialog button').setAttribute('aria-label',vi?'Đóng':'Close');
+ language.lang=vi?'en':'vi';
+ language.dataset.short=vi?'EN':'VI';
+ const target=vi?'English':'Tiếng Việt';
+ $('#language span').textContent=target;
+ language.setAttribute('aria-label',target);
+}
+try{if(localStorage.getItem(preference)==='vi')setLanguage('vi')}catch{}
+language.hidden=false;
+language.onclick=()=>{
+ setLanguage(language.lang);
+ try{localStorage.setItem(preference,document.documentElement.lang)}catch{}
+};
 </script>
 </body></html>
