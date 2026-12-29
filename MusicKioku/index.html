@@ -116,7 +116,7 @@ nav .identity{display:flex;align-items:center;gap:16px}
   background:radial-gradient(circle closest-side,#54243f99,transparent 80%),#09090ff7;
   animation:veil 1.35s ease-in-out forwards
  }
- #bloom .drifting{position:absolute;width:1em;height:1em;stroke:none}
+ #bloom .drifting{position:absolute;top:0;left:0;margin:-.5em;width:1em;opacity:0;height:1em;stroke:none}
  #bloom .flower{position:relative;z-index:1;width:clamp(160px,38vmin,280px);height:auto;stroke:none;animation:blossom 1.25s ease-out both}
  #bloom .petals use,#bloom .heart{transform-origin:0 0}
  #bloom .petals use{animation:unfold .78s cubic-bezier(.2,.65,.3,1) var(--lag,0ms) backwards}
@@ -228,51 +228,52 @@ const $=s=>document.querySelector(s);
 document.querySelectorAll('a[href^="https"]').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
 const canvas=$('#sky'),ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const bloom=$('#bloom');
+let burst=[];
+const centerX=innerWidth/2,centerY=innerHeight/2;
 function scatterPetals(){
  const template=$('#loose-petal').content.firstElementChild;
- const count=innerWidth<600?22:34;
- const radius=Math.min(innerWidth,innerHeight)*.5;
+ const count=Math.min(Math.ceil(innerWidth/12),innerWidth<600?22:34);
  const start=Math.random()*Math.PI*2;
  for(let i=0;i<count;i++){
-  // Jitter each direction separately to keep the burst balanced.
+  // Each opening petal owns one background particle, even during the handoff.
+  const star=stars[i];
   const angle=start+(i+Math.random())*2*Math.PI/count;
-  const distance=radius*(.68+Math.random()*.76);
-  const dx=Math.cos(angle)*distance,dy=Math.sin(angle)*distance;
-  const spin=(Math.random()-.5)*3*Math.PI;
-  const drift=(Math.random()-.5)*radius*.32;
+  const reach=.19+Math.random()*.25;
+  star.x=.5+Math.cos(angle)*reach;
+  // Leave enough space for the fall so the petal cannot wrap mid-flight.
+  star.y=Math.min(.5+Math.sin(angle)*reach,1-1.9*star.r*16/innerHeight);
   const petal=template.cloneNode(true);
-  petal.style.fontSize=(10+Math.random()*Math.min(20,radius*.07))+'px';
+  const size=10+Math.random()*Math.min(20,innerWidth*.035);
+  petal.style.fontSize=size+'px';
   bloom.append(petal);
-  // Radial velocity eases off as the petals flutter down.
-  const frames=Array.from({length:13},(_,j)=>{
-   const t=j/12,travel=1-(1-t)**3;
-   const x=dx*travel+drift*t*t;
-   const y=dy*travel+radius*.38*t*t;
-   const tilt=.64+.36*Math.cos(t*9+angle);
-   return {
-    transform:`translate(${x}px,${y}px) rotate(${angle+Math.PI/2+spin*t}rad) scaleX(${tilt})`,
-    opacity:Math.min(.94,t*7,(1-t)*2.3)
-   };
-  });
-  petal.animate(frames,{delay:490+Math.random()*120,duration:960+Math.random()*290,fill:'both'});
+  burst.push({petal,size,delay:.49+Math.random()*.12,duration:1.05+Math.random()*.18,
+   spin:(Math.random()-.5)*3*Math.PI,arc:(Math.random()-.5)*.44});
  }
 }
-if(!reduce.matches&&!location.hash&&scrollY===0){
- const events=new AbortController();
- function skipIntro(){
-  events.abort();
-  document.documentElement.classList.remove('opening');
-  bloom.remove();
- }
- for(const event of ['scroll','pointerdown','keydown']){
-  window.addEventListener(event,skipIntro,{passive:true,signal:events.signal});
- }
- reduce.addEventListener('change',skipIntro,{signal:events.signal});
- $('.hero .modes').addEventListener('animationend',skipIntro,{once:true,signal:events.signal});
- document.documentElement.classList.add('opening');
- if(bloom.animate)scatterPetals();
-}else bloom.remove();
-
+function smoothStep(t){
+ const u=Math.max(0,Math.min(1,t));
+ return u*u*(3-2*u);
+}
+function blendPetal(flight,t,px,py,rotation,alpha,r){
+ const {petal,size,delay,duration,spin,arc}=flight;
+ if(t<delay)return 0;
+ const u=Math.min(1,(t-delay)/duration);
+ const travel=1-(1-u)**3;
+ const settle=smoothStep((u-.25)/.69);
+ const mix=smoothStep((u-.63)/.37);
+ const dx=px-centerX,dy=py-centerY;
+ const curve=arc*4*travel*(1-travel);
+ const left=centerX+dx*travel-dy*curve;
+ const top=centerY+dy*travel+dx*curve;
+ // Match the long axis, dimensions and brightness of the glowing canvas sprite.
+ const angle=rotation+Math.PI/2+spin*(1-u)**2;
+ const flutter=.65+.35*Math.cos(9*u+spin);
+ const sx=flutter*(1-settle)+settle*3.5*r/size;
+ const sy=1-settle+settle*6.4*r/size;
+ petal.style.transform=`translate(${left}px,${top}px) rotate(${angle}rad) scale(${sx},${sy})`;
+ petal.style.opacity=smoothStep(u*7)*(.94*(1-settle)+alpha*settle)*(1-mix);
+ return mix;
+}
 function observeSections(){
  if(!('IntersectionObserver' in window))return;
  // Reset only outside the viewport, away from the edge the element just left.
@@ -309,6 +310,24 @@ const stars=Array.from({length:capacity},(_,i)=>{
  const x=Math.random(),y=Math.random(),r=Math.random()*1.6+.5;
  return {x,y,r,shapes:[sprite(i*2,r,false,x>.5?'#dedaff':'#ffcbea'),sprite(i*2+1,r,true,'#ffc8dd')]};
 });
+if(!reduce.matches&&!location.hash&&scrollY===0){
+ const events=new AbortController();
+ function skipIntro(){
+  events.abort();
+  burst=[];
+  document.documentElement.classList.remove('opening');
+  bloom.remove();
+ }
+ for(const event of ['scroll','pointerdown','keydown','resize']){
+  window.addEventListener(event,skipIntro,{passive:true,signal:events.signal});
+ }
+ reduce.addEventListener('change',skipIntro,{signal:events.signal});
+ $('.hero .modes').addEventListener('animationend',skipIntro,{once:true,signal:events.signal});
+ document.documentElement.classList.add('opening');
+ scatterPetals();
+}else bloom.remove();
+
+const skyStart=performance.now();
 let mode=1,frame;
 function draw(time=performance.now()){
  cancelAnimationFrame(frame);
@@ -320,14 +339,19 @@ function draw(time=performance.now()){
   for(let x=10;x<w;x+=25)for(let y=10;y<h;y+=25)ctx.fillRect(x,y,1.6,1.6);
   return;
  }
- const t=reduce.matches?0:time/1000;
+ const t=reduce.matches?0:Math.max(0,time-skyStart)/1000;
  const count=Math.min(stars.length,Math.ceil(w/12));
  for(let i=0;i<count;i++){
   const {x,y,r,shapes}=stars[i];
+  const px=x*w+Math.sin(t*.4+y*50)*20;
+  const py=(y*h+t*r*(mode?16:4))%(h+20)-10;
+  const rotation=t*r+x*6,alpha=.52+.32*Math.sin(x*50+t);
+  const mix=mode===1&&burst[i]?blendPetal(burst[i],t,px,py,rotation,alpha,r):1;
+  if(!mix)continue;
   ctx.save();
-  ctx.translate(x*w+Math.sin(t*.4+y*50)*20,(y*h+t*r*(mode?16:4))%(h+20)-10);
-  ctx.rotate(t*r+x*6);
-  ctx.globalAlpha=.52+.32*Math.sin(x*50+t);
+  ctx.translate(px,py);
+  ctx.rotate(rotation);
+  ctx.globalAlpha=alpha*mix;
   const {sx,sy}=shapes[mode];
   ctx.drawImage(sheet,sx,sy,tile,tile,-tile/2,-tile/2,tile,tile);
   ctx.restore();
