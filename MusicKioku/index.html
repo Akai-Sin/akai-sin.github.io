@@ -142,6 +142,10 @@ nav .identity{display:flex;align-items:center;gap:16px}
  }
  #bloom .drifting{position:absolute;top:0;left:0;margin:-.5em;width:1em;opacity:0;height:1em;stroke:none}
  #bloom .flower{position:relative;z-index:1;width:clamp(160px,38vmin,280px);height:auto;stroke:none;animation:blossom 1.25s ease-out both}
+ #bloom .flower{
+  filter:drop-shadow(0 0 6px #ffc8ddac) drop-shadow(0 0 22px #ff98c68c)
+ }
+ #bloom .drifting{filter:drop-shadow(0 0 4px #ffc8ddaa)}
  #bloom .petals use,#bloom .heart{transform-origin:0 0}
  #bloom .petals use{animation:unfold .78s cubic-bezier(.2,.65,.3,1) var(--lag,0ms) backwards}
  #bloom .heart{animation:open-heart .45s .32s backwards}
