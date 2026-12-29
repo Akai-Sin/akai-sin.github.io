@@ -308,6 +308,26 @@ nav .identity{display:flex;align-items:center;gap:16px}
  .hero p{--lag:110ms}
  .hero .actions{--lag:165ms}
  .hero .modes{--lag:220ms}
+ /* Each player group enters only on its first appearance. */
+ #player{--entry-lag:0ms}
+ #player.player-enter{--entry-motion:translateY(22px)}
+ #player .deck{--entry-motion:translateY(12px)}
+ #player .cover-frame{--entry-motion:translateY(12px) scale(.91);--entry-lag:65ms}
+ #player :is(#track,#artist,#format){--entry-lag:125ms}
+ #player :is(#visual,#seek,.time){--entry-lag:175ms}
+ #player :is(.transport,.tools,.viewtabs){--entry-lag:225ms}
+ #player .deck>div:last-child{--entry-motion:translateX(16px);--entry-lag:145ms}
+ @media(max-width:760px){
+  #player .deck>div:last-child{--entry-motion:translateY(14px);--entry-lag:50ms}
+ }
+ #player .player-wait,#player.player-wait{opacity:0}
+ #player .player-enter,#player.player-enter{
+  animation:player-enter .66s cubic-bezier(.2,.85,.25,1) var(--entry-lag) backwards
+ }
+ @keyframes player-enter{
+  from{opacity:0;transform:var(--entry-motion,translateY(12px))}
+  to{opacity:1;transform:none}
+ }
  .reveal{
   transition:opacity .5s ease-out,transform .65s cubic-bezier(.22,1,.36,1);
   transition-delay:var(--delay,0ms)
@@ -437,7 +457,7 @@ nav .identity{display:flex;align-items:center;gap:16px}
 <details><summary data-vi="MusicKioku có miễn phí không?">Is MusicKioku free?</summary><p data-vi="MusicKioku là phần mềm miễn phí, mã nguồn mở theo giấy phép GPL-3.0. Các dịch vụ nghe nhạc có điều kiện sử dụng riêng.">MusicKioku is free and open source under the GPL-3.0 license. Each streaming service has its own terms of use.</p></details>
 <details><summary data-vi="AutoMix hoạt động thế nào?">How does AutoMix work?</summary><p data-vi="AutoMix chuyển tiếp giữa hai bài bằng cách giảm dần âm lượng bài đang phát và tăng dần âm lượng bài tiếp theo. Bạn có thể chọn chế độ chuyển bài trong hàng đợi.">AutoMix fades out the current track as it fades in the next one. You can choose a transition mode in the queue.</p></details>
 <details><summary data-vi="Làm sao để nghe nhạc FLAC?">How can I play FLAC files?</summary><p data-vi="Cài tiện ích mở rộng hỗ trợ FLAC và thiết lập nguồn nhạc tương thích. Khả năng phát lossless phụ thuộc vào nguồn của từng bài.">Install an extension that supports FLAC and set up a compatible music source. Lossless playback depends on the source available for each track.</p></details>
-<details><summary data-vi="Trình phát trên trang có gì khác ứng dụng?">How does the web player differ from the desktop app?</summary><p data-vi="Trên web, bạn có thể nghe thử Unveil và IRIS OUT, thêm 5 bài từ máy, chuyển bài với AutoMix và nạp lời LRC. Tải ứng dụng máy tính để dùng YouTube Music và Spotify.">Preview Unveil and IRIS OUT, add up to five local tracks, try AutoMix and load timed LRC lyrics here. Download the desktop app for YouTube Music and Spotify.</p></details>
+<details><summary data-vi="Trình phát trên trang có gì khác ứng dụng?">How does the web player differ from the desktop app?</summary><p data-vi="Trên web, bạn có thể nghe thử Unveil, IRIS OUT và JANE DOE, thêm 5 bài từ máy, chuyển bài với AutoMix và nạp lời LRC. Tải ứng dụng máy tính để dùng YouTube Music và Spotify.">Preview Unveil, IRIS OUT and JANE DOE, add up to five local tracks, try AutoMix and load timed LRC lyrics here. Download the desktop app for YouTube Music and Spotify.</p></details>
 </section>
 <section id="download" class="panel"><span class="label" data-vi="Mã nguồn mở · GPL-3.0">Open source · GPL-3.0</span><h2><span data-vi="Tải">Download</span> <em>MusicKioku</em></h2>
 <div class="actions"><a class="primary" href="https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Setup.exe"><span class="btn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> Windows x64</span></a>
@@ -509,12 +529,48 @@ function observeSections(){
   }
  },{rootMargin:'56px 0px'});
  document.querySelectorAll('#faq details').forEach((el,i)=>el.style.setProperty('--delay',i*40+'ms'));
- document.querySelectorAll('#player,#screens,#faq h2,#faq details,#download,footer').forEach(el=>{
+ document.querySelectorAll('#screens,#faq h2,#faq details,#download,footer').forEach(el=>{
   el.classList.add('reveal');
   observer.observe(el);
  });
 }
 observeSections();
+
+function stagePlayer(){
+ if(reduce.matches||!('IntersectionObserver' in window))return;
+ const root=$('#player');
+ const groups=[root,...root.querySelectorAll('.cover-frame,#track,#artist,#format,#visual,#seek,.time,.transport,.tools,.viewtabs,.deck>div:last-child')];
+ const events=new AbortController();
+ const options={signal:events.signal};
+ const observer=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue;
+   const node=entry.target;
+   observer.unobserve(node);
+   node.classList.replace('player-wait','player-enter');
+  }
+ });
+ function finish(){
+  observer.disconnect();
+  events.abort();
+  groups.forEach(node=>node.classList.remove('player-wait','player-enter'));
+ }
+ groups.forEach(node=>node.classList.add('player-wait'));
+ root.addEventListener('animationend',event=>{
+  if(event.animationName!=='player-enter')return;
+  event.target.classList.remove('player-enter');
+  if(!groups.some(node=>node.matches('.player-wait,.player-enter')))finish();
+ },options);
+ root.addEventListener('focusin',event=>{if(event.target!==root)finish()},options);
+ reduce.addEventListener('change',finish,options);
+ function begin(){
+  if(events.signal.aborted)return;
+  groups.forEach(node=>observer.observe(node));
+ }
+ return begin;
+}
+const beginPlayer=stagePlayer();
+
 
 // Cache the original soft-edged shapes instead of blurring every particle on every frame.
 const sheet=document.createElement('canvas');
@@ -540,11 +596,22 @@ const initialHash=location.hash;
 function startIntro(){
  if(reduce.matches||(initialHash&&initialHash!=='#top')){
   bloom.remove();
+  beginPlayer?.();
   return;
  }
  skyStart=performance.now();
  const events=new AbortController();
+ let started=false;
+ function revealPlayer(){
+  if(started)return;
+  started=true;
+  beginPlayer?.();
+ }
+ $('.hero .modes').addEventListener('animationstart',revealPlayer,{once:true,signal:events.signal});
+ const fallback=setTimeout(revealPlayer,1250);
  function skipIntro(){
+  clearTimeout(fallback);
+  revealPlayer();
   events.abort();
   burst=[];
   document.documentElement.classList.remove('opening');
@@ -613,7 +680,8 @@ reduce.addEventListener('change',()=>draw());
 addEventListener('resize',sizeSky);document.addEventListener('visibilitychange',()=>draw());
 const tr=(en,vi)=>document.documentElement.lang==='vi'?vi:en;
 const tracks=[{art:'unveil',offset:45,url:'media/unveil.flac',cover:'media/unveil.jpg',name:'Unveil（feat. ねんね）',artist:'*Luna',format:'FLAC · 16-bit · 44.1 kHz',duration:30},
- {art:'iris',offset:46.35,url:'media/iris-out.flac',cover:'media/iris-out.jpg',name:'IRIS OUT',artist:'米津玄師',format:'FLAC · 24-bit · 44.1 kHz',duration:30}];
+ {art:'iris',offset:46.35,url:'media/iris-out.flac',cover:'media/iris-out.jpg',name:'IRIS OUT',artist:'米津玄師',format:'FLAC · 24-bit · 44.1 kHz',duration:30},
+ {art:'jane',offset:27,url:'media/jane-doe.flac',cover:'media/jane-doe.jpg',name:'JANE DOE',artist:'米津玄師, 宇多田ヒカル',format:'FLAC · 24-bit · 44.1 kHz',duration:30}];
 const previewCount=tracks.length;
 const maxTracks=previewCount+5;
 // Cue times are relative to the 00:45–01:15 preview.
@@ -701,12 +769,13 @@ function hues(image){
  }
  const scores=weights.map((n,i)=>n+.5*(weights[(i+35)%36]+weights[(i+1)%36]));
  const first=scores.indexOf(Math.max(...scores));
- if(!scores[first])return fallback;
+ if(scores[first]<100)return [null,null];
  const spread=scores.map((score,i)=>Math.min(Math.abs(i-first),36-Math.abs(i-first))>=5?score:0);
  const second=spread.indexOf(Math.max(...spread));
  return [first*10,spread[second]>0?second*10:(first*10+55)%360];
 }
 function palette([a,b]){
+ if(a===null)return ['#e5e5de','#c4c7c7','#686963','#53565b'];
  const swatch=document.createElement('canvas').getContext('2d');
  return [[a,80,77],[b,68,75],[a,75,44],[b,64,42]].map(([h,s,l])=>{
   swatch.fillStyle='hsl('+h+' '+s+'% '+l+'%)';
@@ -884,7 +953,7 @@ function progress(){
  $('#elapsed').textContent=clock(time);$('#duration').textContent=clock(duration);
  if(openingFade)levels();
  if(outgoing){
-  if(time>=4||outgoing.ended)stopFade();else levels();
+  if(time>=4||outgoing.ended){stopFade();prepareNext()}else levels();
  }
  syncLines(time);
 }
@@ -909,11 +978,12 @@ decks.forEach(d=>{
 $('#quickPlay').onclick=toggle;
 $('#toggle').onclick=toggle;
 $('#prev').onclick=()=>{if(player.currentTime>3||tracks.length===1){stopFade();player.currentTime=0}else select((index+tracks.length-1)%tracks.length)};
-// Prepare the other preview only after playback begins.
+// Keep the spare deck free until the current crossfade ends.
 function prepareNext(){
- if(index!==0||outgoing||navigator.connection?.saveData)return;
+ if(index+1>=previewCount||outgoing||navigator.connection?.saveData||pressed('#shuffle')||pressed('#repeat'))return;
  const spare=decks.find(d=>d!==player);
- if(!spare.src){spare.preload='auto';spare.src=tracks[1].url}
+ const url=tracks[index+1].url;
+ if(spare.paused&&spare.getAttribute('src')!==url){spare.preload='auto';spare.src=url}
 }
 $('#next').onclick=()=>select(next(),pressed('#fade')&&!player.paused&&tracks.length>1);
 for(const id of ['#shuffle','#repeat','#fade'])$(id).onclick=()=>{
