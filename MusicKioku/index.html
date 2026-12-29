@@ -63,9 +63,33 @@ dialog{padding:0;border:0;width:min(94vw,135vh);border-radius:14px}
 dialog::backdrop{background:#040408e6}
 dialog button{position:absolute;right:8px;top:8px;background:#222}
 details{padding:22px 0;border-bottom:1px solid var(--line)}
-summary{cursor:pointer;font-size:19px;list-style:none;font-weight:bold;letter-spacing:-.04em}
-summary:after{content:'+';float:right;color:var(--accent)}
-details[open] summary:after{content:'−'}
+summary{position:relative;padding-right:32px;cursor:pointer;font-size:19px;list-style:none;font-weight:bold;letter-spacing:-.04em}
+/* Keep keyboard navigation visible without the browser's blue touch flash. */
+a,button,summary{-webkit-tap-highlight-color:transparent}
+:is(a,button,summary):focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+summary::-webkit-details-marker{display:none}
+summary::before,summary::after{
+ content:"";position:absolute;right:3px;top:50%;width:14px;height:2px;
+ border-radius:2px;background:var(--accent)
+}
+summary::after{transform:rotate(90deg)}
+details[open] summary{color:var(--accent)}
+details[open] summary::after{transform:rotate(0)}
+@keyframes show-item{from{opacity:0;transform:translateY(7px)}}
+@keyframes zoom-in{from{opacity:0;transform:scale(.975)}}
+@media(prefers-reduced-motion:no-preference){
+ summary{transition:color .2s}
+ summary::after{transition:transform .25s ease}
+ details[open] p{animation:show-item .28s ease-out}
+ dialog[open]{animation:zoom-in .24s ease-out}
+ @supports (interpolate-size:allow-keywords) and selector(details::details-content){
+  details::details-content{
+   interpolate-size:allow-keywords;block-size:0;overflow:clip;opacity:0;
+   transition:block-size .32s cubic-bezier(.22,1,.36,1),opacity .2s,content-visibility .32s allow-discrete
+  }
+  details[open]::details-content{block-size:auto;opacity:1}
+ }
+}
 details p{margin:14px 0 0;max-width:800px}
 #faq{max-width:850px;margin-inline:auto}
 #download{padding:48px;text-align:center;background:radial-gradient(ellipse at top,#342253,#11101b 78%)}
@@ -391,9 +415,16 @@ player.onpause=()=>$('.disc').style.animationPlayState='paused';
 const shotLabels=['Lyrics','Home','AutoMix','Bit-Perfect','Song info','Playlist','Extensions'];
 const shots=[['Lời bài hát','jane-doe'],['Trang chủ','youtube-music-home'],['AutoMix','queue-mix-modes'],['Bit-Perfect','sound-bit-perfect'],['Thông tin bài hát','song-info-stream'],['Playlist','j-pop-playlist'],['Tiện ích','extension-store-pair']];
 const pic=$('#preview img'),dialog=$('dialog');
+pic.addEventListener('load',()=>{
+ if(!reduce.matches&&pic.animate){
+  pic.animate([{opacity:.45,transform:'scale(.99)'},{opacity:1,transform:'scale(1)'}],
+   {duration:260,easing:'ease-out'});
+ }
+});
 shots.forEach(([name,path],i)=>{
  const b=document.createElement('button');b.className='chip';b.dataset.vi=name;b.textContent=shotLabels[i];b.setAttribute('aria-pressed',i===0);
  b.onclick=()=>{
+ if(b.getAttribute('aria-pressed')==='true')return;
  $('#tabs [aria-pressed=true]').setAttribute('aria-pressed',false);b.setAttribute('aria-pressed',true);
  pic.src='https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/docs/screenshots/'+path+'.png';pic.alt=b.textContent;
  };$('#tabs').append(b)
