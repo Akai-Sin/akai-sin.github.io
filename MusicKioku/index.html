@@ -20,9 +20,9 @@ nav{height:72px}
 a{color:inherit;text-decoration:none}
 a:hover,summary:hover{color:var(--accent)}
 button,.btn{cursor:pointer;font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:#ffffff09;color:inherit;padding:12px 21px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:background-color .2s,border-color .2s,color .2s,transform .2s}
-button:hover,.btn:hover,.chip[aria-pressed=true]{color:white;background:#35284e;border-color:var(--accent)}
-.primary{background:linear-gradient(112deg,#7350e8,#9450dc);box-shadow:0 6px 30px #8553ee30;border-radius:40px;color:white}
-.primary:hover{background:#905dff;transform:translateY(-2px)}
+button:hover,.btn:not(.primary):hover,.chip[aria-pressed=true]{color:white;background:#35284e;border-color:var(--accent)}
+.primary{background:linear-gradient(112deg,#7350e8,#9450dc);box-shadow:0 6px 30px #8553ee30,inset 0 0 0 100px transparent;border-radius:40px;color:white;transition:box-shadow .2s ease,border-color .2s ease}
+.primary:hover{color:white;border-color:var(--accent);box-shadow:0 6px 30px #8553ee59,inset 0 0 0 100px #ffffff16}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav .btn{padding:7px 17px}
 #sky{position:fixed;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%;height:100lvh}
