@@ -83,9 +83,23 @@ section{margin-bottom:108px}
 #queue span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #queue small{display:block;color:var(--mute);font-weight:400}
 .queue-time{margin-left:auto}
-#lines button{display:block;width:100%;text-align:left;font-size:clamp(17px,2vw,23px);color:var(--mute);background:none;border:none;padding:10px;overflow-wrap:anywhere}
-#lines button[aria-current=true]{color:var(--pink);background:#ffc1da0d}
-#lyricsPane{padding-top:20px}
+#lyricsPane{--height:clamp(330px,36vw,410px);padding-top:18px;display:flex;flex-direction:column;align-items:center;gap:14px}
+#lines,#emptyLyrics{width:100%;height:var(--height)}
+#emptyLyrics{display:grid;place-content:center;justify-items:center;text-align:center}
+#emptyLyrics svg{width:56px;height:56px;padding:15px;border-radius:50%;background:#ffc1da0e;border:1px solid #ffc1da42;color:var(--pink);margin-bottom:16px}
+#emptyLyrics strong{font-size:19px}
+#emptyLyrics p{max-width:300px}
+#lyricsPane:has(#emptyLyrics:not([hidden])){min-height:var(--height);justify-content:center;gap:0}
+#lyricsPane #emptyLyrics{height:auto}
+#lines{position:relative;scrollbar-width:none;mask-image:linear-gradient(transparent,#000 17% 80%,transparent);padding-block:calc(var(--height)/2 - 20px);overflow-anchor:none}
+#lines button{display:block;width:100%;text-align:left;font-size:clamp(19px,2vw,26px);line-height:1.45;font-weight:700;color:#ddd5ed;background:none;border:none;padding:10px 14px;overflow-wrap:anywhere;opacity:.42;filter:blur(.8px);transform:scale(.94);transform-origin:left;transition:transform .24s,opacity .22s,filter .2s,color .22s}
+#lines button.near{opacity:.7;filter:none}
+#lines button:is(:hover,:focus-visible,[aria-current=true]){opacity:1;filter:none;transform:scale(1)}
+#lines button[aria-current=true]{color:var(--pink);text-shadow:0 0 20px #ff9ac638}
+#lines button .sung{color:#fff6fc}
+#lines span{transition:color .12s}
+#player .viewtabs [aria-pressed=true]{color:#27162a;background:var(--pink);font-weight:700}
+@media(prefers-reduced-motion:no-preference){#lyricsPane,#queuePane{animation:show-item .24s ease-out}}
 #lyricsPane p,#hint{font-size:14px;color:var(--mute);margin:16px 0}
 #hint{border:1px dashed #ffffff26;border-radius:14px;padding:16px}
 #player.dragging{border-color:var(--pink)}
@@ -93,7 +107,7 @@ section{margin-bottom:108px}
 @media(max-width:760px){
  .deck{grid-template-columns:minmax(0,1fr);gap:24px;padding:18px}
  #cover{width:min(70%,245px);margin-bottom:18px}
- #queue,#lines{max-height:290px}
+ #queue{max-height:290px}#lines button{font-size:clamp(16px,4.7vw,21px);text-wrap:balance;padding-inline:8px}#lyricsPane{--height:280px}
  #queue button{gap:8px;padding:9px}
  #queue img{width:40px;height:40px}
  .transport{gap:4px}
@@ -320,18 +334,23 @@ nav .identity{display:flex;align-items:center;gap:16px}
 </div>
 <div>
 <div class="viewtabs">
-<button id="up" class="chip" aria-pressed="true" data-vi="Hàng đợi">Up next</button>
-<button id="words" class="chip" aria-pressed="false" data-vi="Lời bài hát">Lyrics</button>
+<button id="words" class="chip" aria-controls="lyricsPane" aria-pressed="true" data-vi="Lời bài hát">Lyrics</button>
+<button id="up" class="chip" aria-controls="queuePane" aria-pressed="false" data-vi="Hàng đợi">Up next</button>
 <span id="count" class="queue-time"></span>
 </div>
-<div id="queuePane"><div id="queue"></div>
+<div id="queuePane" hidden><div id="queue"></div>
 <button id="clearLocal" class="chip" hidden data-vi="Bỏ nhạc trên máy khỏi hàng đợi">Clear local tracks</button>
 <p id="hint" data-vi="Nghe thử 30 giây. Thả tối đa 5 tệp nhạc vào đây để nghe trên thiết bị. Tệp của bạn không được tải lên.">30-second preview. Drop up to 5 tracks here to play locally. Your files stay on this device.</p></div>
-<div id="lyricsPane" hidden>
+<div id="lyricsPane">
+<div id="emptyLyrics">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></svg>
+<strong data-vi="Chưa có lời đồng bộ">No synced lyrics</strong>
+<p data-vi="Chọn tệp LRC để theo dõi lời bài hát theo nhạc.">Load an LRC file to follow the lyrics in time with the music.</p>
+</div>
+<div id="lines" hidden></div>
 <button class="chip" id="importLyrics" data-vi="＋ Chọn tệp LRC">＋ Load LRC</button>
 <input id="lrc" type="file" accept=".lrc" hidden>
-<p id="emptyLyrics" data-vi="Chọn tệp LRC có mốc thời gian cho bài đang phát.">Choose a timed LRC file for this track.</p>
-<div id="lines"></div></div>
+</div>
 <div id="notice" role="status"></div>
 </div>
 </div>
@@ -522,6 +541,20 @@ reduce.addEventListener('change',()=>draw());
 addEventListener('resize',sizeSky);document.addEventListener('visibilitychange',()=>draw());
 const tr=(en,vi)=>document.documentElement.lang==='vi'?vi:en;
 const tracks=[{url:'media/unveil.flac',cover:'media/unveil.jpg',name:'Unveil（feat. ねんね）',artist:'*Luna',format:'FLAC · 16-bit · 44.1 kHz',duration:30}];
+// Cue times are relative to the 00:45–01:15 preview.
+tracks[0].lines=[
+ [[0,'また'],[.45,'劈いた']],
+ [[1.55,'今すぐ '],[2.31,'首輪を'],[3.14,'解いたら']],
+ [[4.56,'ここから'],[5.54,'どこまでも'],[6.82,'遠くへ']],
+ [[8.23,'すべてを'],[9.31,'捨て去っても'],[10.99,'また']],
+ [[11.8,'飛べる'],[12.69,'から']],
+ [[15.17,'心の'],[16.05,'居場所が'],[17.01,'見えたなら']],
+ [[18.62,'お願い '],[19.55,'今だけは'],[20.76,'確かな']],
+ [[21.79,'温もりの'],[22.89,'光で'],[23.94,'私を']],
+ [[24.94,'照らして'],[26.14,'よ']],
+ [[28.34,'照らして'],[29.58,'よ']]
+].map(parts=>({time:parts[0][0],text:parts.map(p=>p[1]).join(''),
+ words:parts.map(([time,text])=>({time,text}))}));
 const decks=[new Audio(),new Audio()],seek=$('#seek'),volume=$('#volume');
 let player=decks[0],index=0,outgoing=null,muted=false,context,analyser,bins,visualFrame,activeLine=-1;
 const pressed=id=>$(id).getAttribute('aria-pressed')==='true';
@@ -561,6 +594,7 @@ function spectrum(){
  meter.clearRect(0,0,640,90);
  const live=analyser&&!player.paused&&!reduce.matches&&!document.hidden;
  if(live)analyser.getByteFrequencyData(bins);
+ if(live&&tracks[index].lines)syncLines(player.currentTime);
  for(let i=0;i<64;i++){
   const n=live?Math.round(bins[Math.floor(2**(i/8))]*.038):0;
   for(let j=0;j<10;j++){
@@ -717,6 +751,7 @@ seek.oninput=()=>{
  stopFade();
  if(!player.readyState)player.preload='auto';
  player.currentTime=+seek.value;
+ syncLines(+seek.value,true);
  $('#elapsed').textContent=clock(+seek.value);
 };
 volume.oninput=()=>{manual();muted=false;levels();controls()};
@@ -745,27 +780,66 @@ file.onchange=()=>{addFiles(file.files);file.value=''};
 $('#player').ondragover=e=>{e.preventDefault();$('#player').classList.add('dragging')};
 $('#player').ondragleave=()=>$('#player').classList.remove('dragging');
 $('#player').ondrop=e=>{e.preventDefault();$('#player').classList.remove('dragging');addFiles(e.dataTransfer.files)};
-function syncLines(time){
+const lineBox=$('#lines');
+let resumeScroll=0;
+function followLine(instant=false){
+ const el=lineBox.children[Math.max(0,activeLine)];
+ if(!el||resumeScroll)return;
+ lineBox.scrollTo({top:el.offsetTop+(el.offsetHeight-lineBox.clientHeight)/2,behavior:instant||reduce.matches?'instant':'smooth'});
+}
+function browseLines(){
+ clearTimeout(resumeScroll);
+ resumeScroll=setTimeout(()=>{resumeScroll=0;followLine()},3000);
+}
+for(const event of ['wheel','touchmove'])lineBox.addEventListener(event,browseLines,{passive:true});
+function syncLines(time,instant=false){
  const lines=tracks[index].lines;
- if(!lines||$('#lyricsPane').hidden)return;
- const i=lines.findLastIndex(l=>l.time<=time);
- if(activeLine===i)return;
- const box=$('#lines'),el=box.children[i];
- box.children[activeLine]?.removeAttribute('aria-current');activeLine=i;
- if(el){
-  el.setAttribute('aria-current','true');
-  box.scrollTo({top:el.offsetTop-box.offsetTop-box.clientHeight/2+el.clientHeight/2,behavior:reduce.matches?'instant':'smooth'});
+ if(!lines?.length||$('#lyricsPane').hidden)return;
+ let lo=0,hi=lines.length;
+ while(lo<hi){
+  const mid=(lo+hi)>>1;
+  if(lines[mid].time<=time)lo=mid+1;else hi=mid;
+ }
+ const i=lo-1,el=lineBox.children[i];
+ if(i!==activeLine||instant){
+  const old=lineBox.children[activeLine];
+  if(old){
+   old.removeAttribute('aria-current');
+   old.querySelectorAll('.sung').forEach(span=>span.classList.remove('sung'));
+  }
+  for(const j of [activeLine-1,activeLine+1])lineBox.children[j]?.classList.remove('near');
+  activeLine=i;
+  el?.setAttribute('aria-current','true');
+  for(const j of [i-1,i+1])lineBox.children[j]?.classList.add('near');
+  followLine(instant);
+ }
+ if(el)for(const part of el.children){
+  const on=Number(part.dataset.at)<=time;
+  if(on!==part.classList.contains('sung'))part.classList.toggle('sung',on);
  }
 }
 function lyrics(){
- const lines=tracks[index].lines||[];activeLine=-1;
+ const lines=tracks[index].lines||[];
+ lineBox.lang=index===0?'ja':'';
+ clearTimeout(resumeScroll);resumeScroll=0;activeLine=-1;
  $('#emptyLyrics').hidden=!!lines.length;
- $('#lines').replaceChildren(...lines.map(line=>{
-  const b=document.createElement('button');b.textContent=line.text;
-  b.onclick=()=>{stopFade();player.currentTime=line.time;if(player.paused)play()};
-  return b;
+ lineBox.hidden=!lines.length;
+ lineBox.replaceChildren(...lines.map(line=>{
+  const button=document.createElement('button');
+  if(line.words.length){
+   for(const word of line.words){
+    const span=document.createElement('span');span.textContent=word.text;span.dataset.at=word.time;
+    button.append(span);
+   }
+  }else button.textContent=line.text;
+  button.onclick=()=>{
+   clearTimeout(resumeScroll);resumeScroll=0;stopFade();
+   player.currentTime=line.time;syncLines(line.time);
+   if(player.paused)play();
+  };
+  return button;
  }));
- syncLines(player.currentTime);
+ syncLines(player.currentTime,true);
 }
 function view(words){
  $('#words').setAttribute('aria-pressed',words);$('#up').setAttribute('aria-pressed',!words);
@@ -779,19 +853,32 @@ $('#lrc').onchange=async e=>{
  if(!f)return;
  const lines=[];
  if(f.size<1000000){
-  for(const row of (await f.text()).split(/\r?\n/)){
-   const text=row.replace(/\[[^\]]+\]/g,'').trim();
-   if(text)for(const m of row.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g))lines.push({time:+m[1]*60+Number(m[2]),text});
+  const source=await f.text();
+  const offset=Number(source.match(/\[offset:([+-]?\d+)\]/i)?.[1]||0)/1000;
+  for(const row of source.split(/\r?\n/)){
+   const body=row.replace(/\[[^\]]+\]/g,'').trim();
+   const text=body.replace(/<\d+:\d+(?:\.\d+)?>/g,'').trim();
+   if(!text)continue;
+   const words=[];
+   for(const m of body.matchAll(/<(\d+):(\d+(?:\.\d+)?)>([^<]+)/g)){
+    words.push({time:+m[1]*60+Number(m[2])-offset,text:m[3]});
+   }
+   if(!body.startsWith('<'))words.length=0;
+   for(const m of row.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)){
+    lines.push({time:+m[1]*60+Number(m[2])-offset,text,words});
+    if(lines.length>3000)break;
+   }
+   if(lines.length>3000)break;
   }
  }
  if(item!==tracks[index])return;
  if(!lines.length||lines.length>3000){$('#notice').textContent=tr('Invalid LRC file.','Tệp LRC không hợp lệ.');return}
- if(index===0&&lines.some(l=>l.time>30)){
-  lines.forEach(l=>l.time-=45);
-  const start=lines.filter(l=>l.time<0).at(-1);
-  if(start)start.time=0;
- }
- item.lines=lines.filter(l=>l.time>=0&&(!item.duration||l.time<item.duration)).sort((a,b)=>a.time-b.time);
+ lines.sort((a,b)=>a.time-b.time);
+ const start=index===0&&lines.at(-1).time>30?45:0;
+ const matching=lines.filter((l,i)=>(lines[i+1]?.time??Infinity)>start&&(!item.duration||l.time<start+item.duration));
+ if(!matching.length){$('#notice').textContent=tr('No lyrics in this preview.','Không có lời trong đoạn nghe thử.');return}
+ item.lines=matching.map(l=>({time:Math.max(0,l.time-start),text:l.text,
+  words:l.words.map(w=>({text:w.text,time:w.time-start}))}));
  $('#notice').textContent='';lyrics();
 };
 player.preload='auto';
@@ -807,7 +894,8 @@ for(const type of ['click','keydown'])document.addEventListener(type,startPrevie
 schedulePreview();
 document.addEventListener('visibilitychange',spectrum);
 reduce.addEventListener('change',spectrum);
-controls();queue();spectrum();progress();
+controls();queue();spectrum();lyrics();progress();
+addEventListener("resize",()=>followLine(true));
 const shotLabels=['Lyrics','Home','AutoMix','Bit-Perfect','Song info','Playlist','Extensions'];
 const shots=[['Lời bài hát','jane-doe'],['Trang chủ','youtube-music-home'],['AutoMix','queue-mix-modes'],['Bit-Perfect','sound-bit-perfect'],['Thông tin bài hát','song-info-stream'],['Playlist','j-pop-playlist'],['Tiện ích','extension-store-pair']];
 const preview=$('#preview'),pic=$('#preview img'),dialog=$('dialog');
@@ -887,7 +975,7 @@ function setLanguage(lang){
 
   el.textContent=vi?el.dataset.vi:english;
  }
- controls();queue();
+ controls();queue();followLine(true);
  updateShotLabel();
  $('#preview').setAttribute('aria-label',vi?'Phóng to ảnh':'Enlarge screenshot');
  $('dialog button').setAttribute('aria-label',vi?'Đóng':'Close');
