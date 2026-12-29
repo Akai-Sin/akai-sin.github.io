@@ -111,7 +111,11 @@ section{margin-bottom:108px}
 .time,.transport,.tools,.viewtabs{display:flex;align-items:center;gap:8px}
 .time{justify-content:space-between}
 #player input[type=range]{accent-color:var(--pink);cursor:pointer;margin:0;min-width:0}
-#seek{width:100%;height:20px}
+.seek-wrap{position:relative;height:36px;width:100%;margin:0 0 5px;user-select:none}
+#seekArt{display:block;width:100%;height:36px;pointer-events:none}
+#player #seek{position:absolute;inset:0;width:100%;height:100%;opacity:0;touch-action:none}
+.seek-wrap:has(:focus-visible:not(.pointer-seek)){outline:2px solid var(--tone);outline-offset:2px;border-radius:20px}
+#player #seek:active{cursor:grabbing}
 .transport,.tools{justify-content:center;margin-top:12px}
 .transport button,.tools button{border-radius:50%;width:42px;height:42px;padding:0;background:transparent;border-color:transparent}
 .transport button:hover,.tools button:hover,#player [aria-pressed=true]{color:var(--pink);background:var(--soft);border-color:var(--line)}
@@ -313,7 +317,7 @@ nav .identity{display:flex;align-items:center;gap:16px}
  #player .deck{--entry-motion:translateY(12px)}
  #player .cover-frame{--entry-motion:translateY(12px) scale(.91);--entry-lag:65ms}
  #player :is(#track,#artist,#format){--entry-lag:125ms}
- #player :is(#visual,#seek,.time){--entry-lag:175ms}
+ #player :is(#visual,.seek-wrap,.time){--entry-lag:175ms}
  #player :is(.transport,.tools,.viewtabs){--entry-lag:225ms}
  #player .deck>div:last-child{--entry-motion:translateX(16px);--entry-lag:145ms}
  @media(max-width:760px){
@@ -409,7 +413,8 @@ nav .identity{display:flex;align-items:center;gap:16px}
 <div id="artist">*Luna</div>
 <div id="format">FLAC · 16-bit · 44.1 kHz</div>
 <canvas id="visual" width="640" height="90" aria-hidden="true"></canvas>
-<input id="seek" type="range" min="0" max="30" step=".05" value="0">
+<div class="seek-wrap"><canvas id="seekArt" aria-hidden="true"></canvas>
+<input id="seek" type="range" min="0" max="30" step=".05" value="0"></div>
 <div class="time"><span id="elapsed">0:00</span><span id="duration">0:30</span></div>
 <div class="transport">
 <button id="shuffle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg></button>
@@ -538,7 +543,7 @@ observeSections();
 function stagePlayer(){
  if(reduce.matches||!('IntersectionObserver' in window))return;
  const root=$('#player');
- const groups=[root,...root.querySelectorAll('.cover-frame,#track,#artist,#format,#visual,#seek,.time,.transport,.tools,.viewtabs,.deck>div:last-child')];
+ const groups=[root,...root.querySelectorAll('.cover-frame,#track,#artist,#format,#visual,.seek-wrap,.time,.transport,.tools,.viewtabs,.deck>div:last-child')];
  const events=new AbortController();
  const options={signal:events.signal};
  const observer=new IntersectionObserver(entries=>{
@@ -824,6 +829,7 @@ function tint(pair,ms){
    if(color!==colors[i])panel.style.setProperty(['--tone','--secondary','--wash','--shadow'][i],color);
    return color;
   });
+  queueRail();
   if(!analyser||player.paused||reduce.matches)spectrum();
   if(t<1)paletteFrame=requestAnimationFrame(paint);
  }
@@ -955,6 +961,7 @@ function toggle(){
  if(player.paused)play();else{stopFade();player.pause()}
 }
 function select(i,fade=false,autoplay=true){
+ dragId=null;
  manual();
  stopFade();
  const previous=player;
@@ -976,8 +983,10 @@ function next(){
 }
 function progress(){
  const time=player.currentTime||0,duration=tracks[index].duration||0;
- seek.max=duration;seek.value=time;fillSlider(seek);
- $('#elapsed').textContent=clock(time);$('#duration').textContent=clock(duration);
+ seek.max=duration;
+ if(dragId===null){seek.value=time;elapsedLabel.textContent=clock(time)}
+ queueRail();
+ $('#duration').textContent=clock(duration);
  if(openingFade)levels();
  if(outgoing){
   if(time>=4||outgoing.ended){stopFade();prepareNext()}else levels();
@@ -990,12 +999,12 @@ decks.forEach(d=>{
  d.ontimeupdate=()=>{
   if(d!==player)return;
   progress();
-  if(!d.paused&&!outgoing&&pressed('#fade')&&!pressed('#repeat')&&tracks.length>1&&(index<tracks.length-1||pressed('#shuffle'))&&d.duration>8&&d.duration-d.currentTime<=4)select(next(),true);
+  if(dragId===null&&!d.paused&&!outgoing&&pressed('#fade')&&!pressed('#repeat')&&tracks.length>1&&(index<tracks.length-1||pressed('#shuffle'))&&d.duration>8&&d.duration-d.currentTime<=4)select(next(),true);
  };
  d.onplaying=()=>{if(d===player)prepareNext()};
- d.onplay=d.onpause=()=>{if(d===player){controls();spectrum()}};
+ d.onplay=d.onpause=()=>{if(d===player){controls();spectrum();queueRail()}};
  d.onended=()=>{
-  if(d!==player)return;
+  if(d!==player||dragId!==null)return;
   if(pressed('#repeat')){d.currentTime=0;play()}
   else if(tracks.length>1&&(index<tracks.length-1||pressed('#shuffle')))select(next());
   else controls();
@@ -1014,15 +1023,114 @@ function prepareNext(){
 }
 $('#next').onclick=()=>select(next(),pressed('#fade')&&!player.paused&&tracks.length>1);
 for(const id of ['#shuffle','#repeat','#fade'])$(id).onclick=()=>{
- $(id).setAttribute('aria-pressed',!pressed(id));if(id==='#fade'&&!pressed(id))stopFade();
+ $(id).setAttribute('aria-pressed',!pressed(id));if(id==='#fade'&&!pressed(id))stopFade();queueRail();
 };
-seek.oninput=()=>{
- manual();
- stopFade();
+// Keep the native range for keyboard and assistive technology.
+const rail=$('#seekArt'),pen=rail.getContext('2d'),elapsedLabel=$('#elapsed');
+const sparks=Array.from({length:48},()=>({
+ x:Math.random(),y:.16+Math.random()*.68,r:.55+Math.random()*.85,
+ speed:.03+Math.random()*.06,phase:Math.random()*Math.PI*2
+}));
+let dragId=null,visibleRail=true,railFrame=0,lastPaint=0,thickness=10,railWidth=0;
+function queueRail(){
+ if(visibleRail&&!document.hidden&&!railFrame)railFrame=requestAnimationFrame(paintRail);
+}
+function sizeRail(){
+ const ratio=Math.min(2,devicePixelRatio||1);
+ railWidth=rail.clientWidth;
+ rail.width=Math.round(railWidth*ratio);rail.height=Math.round(36*ratio);
+ pen.setTransform(ratio,0,0,ratio,0,0);
+ queueRail();
+}
+function paintRail(now){
+ railFrame=0;
+ if(!visibleRail||document.hidden||!railWidth)return;
+ const dt=Math.min(.05,(now-lastPaint)/1000);lastPaint=now;
+ const dragging=dragId!==null,goal=dragging?15:10;
+ thickness=reduce.matches?goal:goal+(thickness-goal)*Math.exp(-14*dt);
+ const h=thickness,w=railWidth,y=18-h/2;
+ const duration=+seek.max||1;
+ const pct=Math.min(1,(dragging?+seek.value:player.currentTime||0)/duration);
+ const end=h/2+pct*(w-h),fill=end+h/2;
+ pen.clearRect(0,0,w,36);
+ pen.save();
+ pen.beginPath();pen.roundRect(0,y,w,h,h/2);pen.clip();
+ pen.fillStyle='#ffffff24';pen.fillRect(0,y,w,h);
+ if(pressed('#fade')&&duration>8&&!pressed('#repeat')&&(index<tracks.length-1||pressed('#shuffle'))){
+  const zone=w*4/duration;
+  pen.fillStyle=colors[0]+'48';pen.fillRect(w-zone,y,zone,h);
+ }
+ if(pct>0){
+  pen.save();
+  pen.beginPath();pen.roundRect(0,y,fill,h,h/2);pen.clip();
+  const tint=pen.createLinearGradient(0,0,fill,0);
+  tint.addColorStop(0,colors[2]);tint.addColorStop(.55,colors[0]+'bb');tint.addColorStop(1,colors[0]);
+  pen.fillStyle=tint;pen.fillRect(0,y,fill,h);
+  const reveal=Math.min(1,Math.max(0,(pct-.04)*4));
+  const step=reduce.matches?0:dt*(dragging?1.4:player.paused ? .45 : 1);
+  pen.fillStyle='white';
+  if(reveal)for(const s of sparks){
+   s.x=(1+s.x-step*s.speed)%1;
+   s.phase+=step*(2+s.r);
+   const x=fill*s.x,fade=Math.min(1,x/(h*1.8),(fill-x)/h);
+   pen.globalAlpha=reveal*fade*(.58+.32*Math.sin(s.phase));
+   pen.beginPath();pen.arc(x,y+h*(s.y+.06*Math.sin(s.phase*.6)),h*.105*s.r,0,Math.PI*2);pen.fill();
+  }
+  pen.restore();
+ }
+ const light=pen.createRadialGradient(end,18,0,end,18,h*.7);
+ light.addColorStop(0,'white');light.addColorStop(.5,dragging?'#ffffff88':'#ffffff55');light.addColorStop(1,'#ffffff00');
+ pen.fillStyle=light;pen.fillRect(end-h,y,h*2,h);
+ pen.fillStyle='white';pen.beginPath();pen.arc(end,18,h*.32,0,Math.PI*2);pen.fill();
+ pen.restore();
+ if(!reduce.matches&&(!player.paused||pct>.04||Math.abs(goal-h)>.02))queueRail();
+}
+if('ResizeObserver' in window)new ResizeObserver(sizeRail).observe(rail);
+addEventListener('resize',sizeRail);
+if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+ visibleRail=entry.isIntersecting;queueRail();
+}).observe(rail);
+document.addEventListener('visibilitychange',queueRail);
+reduce.addEventListener('change',queueRail);
+sizeRail();
+
+function previewSeek(event){
+ const box=seek.getBoundingClientRect();
+ seek.value=(event.clientX-box.left)/box.width*Number(seek.max);
+ elapsedLabel.textContent=clock(+seek.value);
+ queueRail();
+}
+function commitSeek(){
+ manual();stopFade();
  if(!player.readyState)player.preload='auto';
- fillSlider(seek);player.currentTime=+seek.value;
+ player.currentTime=+seek.value;
  syncLines(+seek.value,true);
- $('#elapsed').textContent=clock(+seek.value);
+ elapsedLabel.textContent=clock(+seek.value);
+ queueRail();
+}
+seek.onpointerdown=event=>{
+ if(!event.isPrimary||event.button!==0||dragId!==null||!Number(seek.max))return;
+ event.preventDefault();
+ seek.classList.add('pointer-seek');
+ seek.focus({preventScroll:true});
+ dragId=event.pointerId;seek.setPointerCapture(dragId);previewSeek(event);
+};
+seek.onpointermove=event=>{if(event.pointerId===dragId)previewSeek(event)};
+seek.onpointerup=event=>{
+ if(event.pointerId!==dragId)return;
+ previewSeek(event);dragId=null;commitSeek();
+};
+seek.onpointercancel=seek.onlostpointercapture=event=>{
+ if(event.pointerId===dragId){dragId=null;progress()}
+};
+seek.oninput=()=>{if(dragId===null)commitSeek()};
+seek.onblur=()=>seek.classList.remove('pointer-seek');
+seek.onkeydown=event=>{
+ seek.classList.remove('pointer-seek');
+ if(dragId!==null||!['ArrowLeft','ArrowRight'].includes(event.key))return;
+ event.preventDefault();
+ seek.value=player.currentTime+(event.key==='ArrowLeft'?-5:5);
+ commitSeek();
 };
 volume.oninput=()=>{manual();muted=false;levels();controls()};
 $('#mute').onclick=()=>{manual();if(+volume.value===0){volume.value=.3;muted=false}else muted=!muted;levels();controls()};
