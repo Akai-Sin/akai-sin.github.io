@@ -340,8 +340,9 @@ const stars=Array.from({length:capacity},(_,i)=>{
  return {x,y,r,shapes:[sprite(i*2,r,false,x>.5?'#dedaff':'#ffcbea'),sprite(i*2+1,r,true,'#ffc8dd')]};
 });
 let skyStart=performance.now();
+const initialHash=location.hash;
 function startIntro(){
- if(reduce.matches||(location.hash&&location.hash!=='#top')){
+ if(reduce.matches||(initialHash&&initialHash!=='#top')){
   bloom.remove();
   return;
  }
@@ -479,5 +480,30 @@ language.onclick=()=>{
  setLanguage(language.lang);
  try{localStorage.setItem(preference,document.documentElement.lang)}catch{}
 };
+// Keep real anchors for keyboard use, modified clicks and no-script navigation.
+const destinations=new Map();
+function navigateTo(section){
+ section.tabIndex=-1;
+ section.focus({preventScroll:true});
+ section.scrollIntoView({block:'start'});
+}
+document.querySelectorAll('a[href^="#"]').forEach(link=>{
+ const section=document.getElementById(link.hash.slice(1));
+ if(!section)return;
+ destinations.set(link.hash,section);
+ link.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  navigateTo(section);
+ });
+});
+function openLegacyLink(){
+ const section=destinations.get(location.hash);
+ if(!section)return;
+ history.replaceState(history.state,'',location.pathname+location.search);
+ navigateTo(section);
+}
+addEventListener('hashchange',openLegacyLink);
+openLegacyLink();
 </script>
 </body></html>
