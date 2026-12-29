@@ -60,6 +60,17 @@ section{margin-bottom:108px}
 .panel{border:1px solid var(--line);border-radius:24px;overflow:hidden;background:linear-gradient(125deg,#19152af5,#0f0e18f5);box-shadow:0 14px 60px #0004}
 .row{border-bottom:1px solid var(--line);padding:16px 24px}
 #player{background:radial-gradient(ellipse at 12% 15%,#55365680,transparent 65%),linear-gradient(125deg,#19152a,#0e0d16);--pink:#ffc1da;position:relative}
+#player{isolation:isolate}
+#player::before,#player::after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;
+ transition:opacity var(--blend-time,1.1s) cubic-bezier(.4,0,.2,1)
+}
+#player::before{
+ background:radial-gradient(ellipse at 15% 12%,#8d172fa8,transparent 58%),
+ radial-gradient(ellipse at 5% 94%,#07768069,transparent 52%),linear-gradient(125deg,#25131c,#100e18)
+}
+#player::after{background:linear-gradient(125deg,#22203b,#0e0d16)}
+#player[data-art="iris"]::before,#player[data-art="local"]::after{opacity:1}
 #player [hidden]{display:none}
 #player .row{flex-wrap:wrap}
 #player .label{color:var(--pink)}
@@ -330,7 +341,7 @@ nav .identity{display:flex;align-items:center;gap:16px}
 </div>
 <div class="art" aria-hidden="true"><img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/assets/icon/icon.png" alt=""><b>✦</b><b>✦</b></div>
 </div>
-<section id="player" class="panel">
+<section id="player" class="panel" data-art="unveil">
 <div class="row"><span class="label" data-vi="Đang phát">Now playing</span><span id="count" class="queue-time"></span><button class="chip" id="pick" data-vi="＋ Thêm nhạc">＋ Add tracks</button></div>
 <input type="file" accept="audio/*,.lrc,.flac,.opus,.m4a" multiple hidden id="file">
 <div class="deck">
@@ -362,7 +373,7 @@ nav .identity{display:flex;align-items:center;gap:16px}
 <div>
 <div id="queuePane" hidden><div id="queue"></div>
 <button id="clearLocal" class="chip" hidden data-vi="Bỏ nhạc trên máy khỏi hàng đợi">Clear local tracks</button>
-<p id="hint" data-vi="Nghe thử 30 giây. Thả tối đa 5 tệp nhạc vào đây để nghe trên thiết bị. Tệp của bạn không được tải lên.">30-second preview. Drop up to 5 tracks here to play locally. Your files stay on this device.</p></div>
+<p id="hint" data-vi="Mỗi bài nghe thử dài 30 giây. Thả tối đa 5 tệp nhạc vào đây để nghe trên thiết bị. Tệp của bạn không được tải lên.">Two 30-second previews. Drop up to 5 tracks here to play locally. Your files stay on this device.</p></div>
 <div id="lyricsPane">
 <span class="label pane-title" data-vi="Lời đồng bộ">Synced lyrics</span>
 <div id="emptyLyrics">
@@ -387,7 +398,7 @@ nav .identity{display:flex;align-items:center;gap:16px}
 <details><summary data-vi="MusicKioku có miễn phí không?">Is MusicKioku free?</summary><p data-vi="MusicKioku là phần mềm miễn phí, mã nguồn mở theo giấy phép GPL-3.0. Các dịch vụ nghe nhạc có điều kiện sử dụng riêng.">MusicKioku is free and open source under the GPL-3.0 license. Each streaming service has its own terms of use.</p></details>
 <details><summary data-vi="AutoMix hoạt động thế nào?">How does AutoMix work?</summary><p data-vi="AutoMix chuyển tiếp giữa hai bài bằng cách giảm dần âm lượng bài đang phát và tăng dần âm lượng bài tiếp theo. Bạn có thể chọn chế độ chuyển bài trong hàng đợi.">AutoMix fades out the current track as it fades in the next one. You can choose a transition mode in the queue.</p></details>
 <details><summary data-vi="Làm sao để nghe nhạc FLAC?">How can I play FLAC files?</summary><p data-vi="Cài tiện ích mở rộng hỗ trợ FLAC và thiết lập nguồn nhạc tương thích. Khả năng phát lossless phụ thuộc vào nguồn của từng bài.">Install an extension that supports FLAC and set up a compatible music source. Lossless playback depends on the source available for each track.</p></details>
-<details><summary data-vi="Trình phát trên trang có gì khác ứng dụng?">How does the web player differ from the desktop app?</summary><p data-vi="Trên web, bạn có thể nghe thử Unveil, thêm 5 bài từ máy, chuyển bài với AutoMix và nạp lời LRC. Tải ứng dụng máy tính để dùng YouTube Music và Spotify.">Preview Unveil, add up to five local tracks, try AutoMix and load timed LRC lyrics here. Download the desktop app for YouTube Music and Spotify.</p></details>
+<details><summary data-vi="Trình phát trên trang có gì khác ứng dụng?">How does the web player differ from the desktop app?</summary><p data-vi="Trên web, bạn có thể nghe thử Unveil và IRIS OUT, thêm 5 bài từ máy, chuyển bài với AutoMix và nạp lời LRC. Tải ứng dụng máy tính để dùng YouTube Music và Spotify.">Preview Unveil and IRIS OUT, add up to five local tracks, try AutoMix and load timed LRC lyrics here. Download the desktop app for YouTube Music and Spotify.</p></details>
 </section>
 <section id="download" class="panel"><span class="label" data-vi="Mã nguồn mở · GPL-3.0">Open source · GPL-3.0</span><h2><span data-vi="Tải">Download</span> <em>MusicKioku</em></h2>
 <div class="actions"><a class="primary" href="https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Setup.exe"><span class="btn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> Windows x64</span></a>
@@ -562,7 +573,10 @@ choose(modes[0]);
 reduce.addEventListener('change',()=>draw());
 addEventListener('resize',sizeSky);document.addEventListener('visibilitychange',()=>draw());
 const tr=(en,vi)=>document.documentElement.lang==='vi'?vi:en;
-const tracks=[{url:'media/unveil.flac',cover:'media/unveil.jpg',name:'Unveil（feat. ねんね）',artist:'*Luna',format:'FLAC · 16-bit · 44.1 kHz',duration:30}];
+const tracks=[{art:'unveil',offset:45,url:'media/unveil.flac',cover:'media/unveil.jpg',name:'Unveil（feat. ねんね）',artist:'*Luna',format:'FLAC · 16-bit · 44.1 kHz',duration:30},
+ {art:'iris',offset:46.35,url:'media/iris-out.flac',cover:'media/iris-out.jpg',name:'IRIS OUT',artist:'米津玄師',format:'FLAC · 24-bit · 44.1 kHz',duration:30}];
+const previewCount=tracks.length;
+const maxTracks=previewCount+5;
 // Cue times are relative to the 00:45–01:15 preview.
 tracks[0].lines=[
  [[0,'また'],[.45,'劈いた']],
@@ -575,6 +589,21 @@ tracks[0].lines=[
  [[21.79,'温もりの'],[22.89,'光で'],[23.94,'私を']],
  [[24.94,'照らして'],[26.14,'よ']],
  [[28.34,'照らして'],[29.58,'よ']]
+].map(parts=>({time:parts[0][0],text:parts.map(p=>p[1]).join(''),
+ words:parts.map(([time,text])=>({time,text}))}));
+// Timings relative to the 30-second IRIS OUT excerpt.
+tracks[1].lines=[
+ [[.17,'一体'],[.82,'どうしよう']],
+ [[1.61,'この想いを'],[2.56,'どうしよう']],
+ [[3.44,'あばらの奥を']],
+ [[4.47,'ザラメが'],[5.23,'溶けて'],[5.87,'ゲロになりそう']],
+ [[7.78,'瞳孔'],[8.67,'バチ開いて'],[9.58,'溺れ死にそう']],
+ [[11.05,'今この世で'],[12.4,'君だけ'],[13.35,'大正解']],
+ [[14.92,'ダーリン '],[15.96,'ダーリン']],
+ [[16.86,'ダーリン '],[17.79,'ダーリン']],
+ [[18.72,'ダーリン '],[19.69,'ダーリン']],
+ [[20.6,'ダーリン '],[21.52,'ダーリン']],
+ [[22.57,'♪  ♪  ♪']]
 ].map(parts=>({time:parts[0][0],text:parts.map(p=>p[1]).join(''),
  words:parts.map(([time,text])=>({time,text}))}));
 const decks=[new Audio(),new Audio()],seek=$('#seek'),volume=$('#volume');
@@ -598,7 +627,7 @@ function controls(){
  $('#waves').setAttribute('d',quiet?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q6 7 0 14');
 }
 function queue(){
- $('#clearLocal').hidden=tracks.length===1;
+ $('#clearLocal').hidden=tracks.length===previewCount;
  $('#count').textContent=(index+1)+' / '+tracks.length;
  $('#queue').replaceChildren(...tracks.map((item,i)=>{
   const b=document.createElement('button'),img=new Image(),text=document.createElement('span'),sub=document.createElement('small'),time=document.createElement('small');
@@ -727,8 +756,13 @@ function select(i,fade=false,autoplay=true){
  $('#track').textContent=$('#track').title=item.name;
  $('#artist').textContent=item.artist||'';
  $('#format').textContent=item.format;
+ const panel=$('#player');
+ panel.style.setProperty('--blend-time',fade?'4s':'1.1s');
+ panel.dataset.art=item.art||'local';
  $('#cover').src=item.cover;
- player.src=item.url;levels();queue();lyrics();progress();controls();if(autoplay)play();
+ if(player.getAttribute('src')===item.url&&!player.error)player.currentTime=0;
+ else player.src=item.url;
+ levels();queue();lyrics();progress();controls();if(autoplay)play();
 }
 function next(){
  if(pressed('#shuffle')&&tracks.length>1)return (index+1+Math.floor(Math.random()*(tracks.length-1)))%tracks.length;
@@ -752,6 +786,7 @@ decks.forEach(d=>{
   progress();
   if(!d.paused&&!outgoing&&pressed('#fade')&&!pressed('#repeat')&&tracks.length>1&&(index<tracks.length-1||pressed('#shuffle'))&&d.duration>8&&d.duration-d.currentTime<=4)select(next(),true);
  };
+ d.onplaying=()=>{if(d===player)prepareNext()};
  d.onplay=d.onpause=()=>{if(d===player){controls();spectrum()}};
  d.onended=()=>{
   if(d!==player)return;
@@ -764,6 +799,12 @@ decks.forEach(d=>{
 $('#quickPlay').onclick=toggle;
 $('#toggle').onclick=toggle;
 $('#prev').onclick=()=>{if(player.currentTime>3||tracks.length===1){stopFade();player.currentTime=0}else select((index+tracks.length-1)%tracks.length)};
+// Prepare the other preview only after playback begins.
+function prepareNext(){
+ if(index!==0||outgoing||navigator.connection?.saveData)return;
+ const spare=decks.find(d=>d!==player);
+ if(!spare.src){spare.preload='auto';spare.src=tracks[1].url}
+}
 $('#next').onclick=()=>select(next(),pressed('#fade')&&!player.paused&&tracks.length>1);
 for(const id of ['#shuffle','#repeat','#fade'])$(id).onclick=()=>{
  $(id).setAttribute('aria-pressed',!pressed(id));if(id==='#fade'&&!pressed(id))stopFade();
@@ -781,8 +822,8 @@ $('#mute').onclick=()=>{manual();if(+volume.value===0){volume.value=.3;muted=fal
 const file=$('#file');
 $('#clearLocal').onclick=()=>{
  stopFade();
- const removed=tracks.splice(1);
- if(index!==0)select(0,false,false);
+ const removed=tracks.splice(previewCount);
+ if(index>=previewCount)select(0,false,false);
  else queue();
  removed.forEach(item=>URL.revokeObjectURL(item.url));
  $('#notice').textContent='';
@@ -792,13 +833,13 @@ function addFiles(list){
  const lrc=Array.from(list).find(f=>/\.lrc$/i.test(f.name));
  const files=Array.from(list).filter(f=>f.type.startsWith('audio/')||/\.(flac|mp3|m4a|opus|wav|ogg|aac)$/i.test(f.name));
  const first=tracks.length;
- for(const f of files.slice(0,6-first)){
+ for(const f of files.slice(0,maxTracks-first)){
   tracks.push({url:URL.createObjectURL(f),name:f.name.replace(/\.[^.]+$/,''),format:f.name.split('.').pop().toUpperCase(),cover:$('.brand img').src});
  }
  if(tracks.length>first)select(first);
  if(lrc)loadLyrics(lrc);
  if(!files.length&&!lrc)fail();
- else if(first+files.length>6)$('#notice').textContent=tr('Up to five local tracks.','Tối đa 5 bài trên máy.');
+ else if(first+files.length>maxTracks)$('#notice').textContent=tr('Up to five local tracks.','Tối đa 5 bài trên máy.');
 }
 file.onchange=()=>{addFiles(file.files);file.value=''};
 $('#player').ondragover=e=>{e.preventDefault();$('#player').classList.add('dragging')};
@@ -884,7 +925,7 @@ function syncLines(time,instant=false){
 }
 function lyrics(){
  const lines=tracks[index].lines||[];
- lineBox.lang=index===0?'ja':'';
+ lineBox.lang=index<previewCount?'ja':'';
  cancelAnimationFrame(scrollFrame);resumeButton.hidden=true;lineBox.classList.remove('browsing');activeLine=-1;
  $('#emptyLyrics').hidden=!!lines.length;
  lineBox.hidden=!lines.length;
@@ -937,7 +978,7 @@ async function loadLyrics(f){
  if(item!==tracks[index])return;
  if(!lines.length||lines.length>3000){$('#notice').textContent=tr('Invalid LRC file.','Tệp LRC không hợp lệ.');return}
  lines.sort((a,b)=>a.time-b.time);
- const start=index===0&&lines.at(-1).time>30?45:0;
+ const start=item.offset&&lines.at(-1).time>30?item.offset:0;
  const matching=lines.filter((l,i)=>(lines[i+1]?.time??Infinity)>start&&(!item.duration||l.time<start+item.duration));
  if(!matching.length){$('#notice').textContent=tr('No lyrics in this preview.','Không có lời trong đoạn nghe thử.');return}
  item.lines=matching.map(l=>({time:Math.max(0,l.time-start),text:l.text,
