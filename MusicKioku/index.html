@@ -253,8 +253,9 @@ document.querySelectorAll('a[href^="https"]').forEach(a=>{a.target='_blank';a.re
 const canvas=$('#sky'),ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const bloom=$('#bloom');
 let burst=[];
-const centerX=innerWidth/2,centerY=innerHeight/2;
+let centerX,centerY;
 function scatterPetals(){
+ centerX=innerWidth/2;centerY=innerHeight/2;
  const template=$('#loose-petal').content.firstElementChild;
  const count=Math.min(Math.ceil(innerWidth/12),innerWidth<600?22:34);
  const start=Math.random()*Math.PI*2;
@@ -334,7 +335,13 @@ const stars=Array.from({length:capacity},(_,i)=>{
  const x=Math.random(),y=Math.random(),r=Math.random()*1.6+.5;
  return {x,y,r,shapes:[sprite(i*2,r,false,x>.5?'#dedaff':'#ffcbea'),sprite(i*2+1,r,true,'#ffc8dd')]};
 });
-if(!reduce.matches&&!location.hash&&scrollY===0){
+let skyStart=performance.now();
+function startIntro(){
+ if(reduce.matches||(location.hash&&location.hash!=='#top')){
+  bloom.remove();
+  return;
+ }
+ skyStart=performance.now();
  const events=new AbortController();
  function skipIntro(){
   events.abort();
@@ -342,16 +349,19 @@ if(!reduce.matches&&!location.hash&&scrollY===0){
   document.documentElement.classList.remove('opening');
   bloom.remove();
  }
- for(const event of ['scroll','pointerdown','keydown','resize']){
+ // Browser scroll restoration and address-bar resizing are not user input.
+ for(const event of ['wheel','pointerdown','touchstart','keydown']){
   window.addEventListener(event,skipIntro,{passive:true,signal:events.signal});
  }
  reduce.addEventListener('change',skipIntro,{signal:events.signal});
  $('.hero .modes').addEventListener('animationend',skipIntro,{once:true,signal:events.signal});
  document.documentElement.classList.add('opening');
  scatterPetals();
-}else bloom.remove();
+}
+if(document.hidden){
+ document.addEventListener('visibilitychange',startIntro,{once:true});
+}else startIntro();
 
-const skyStart=performance.now();
 let mode=1,frame;
 function draw(time=performance.now()){
  cancelAnimationFrame(frame);
@@ -383,6 +393,7 @@ function draw(time=performance.now()){
  if(!reduce.matches)frame=requestAnimationFrame(draw);
 }
 function sizeSky(){
+ centerX=innerWidth/2;centerY=innerHeight/2;
  const w=canvas.clientWidth,h=canvas.clientHeight;
  if(canvas.width===w&&canvas.height===h)return;
  canvas.width=w;canvas.height=h;
