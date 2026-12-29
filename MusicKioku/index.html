@@ -345,6 +345,50 @@ nav .identity{display:flex;align-items:center;gap:16px}
 @media(max-width:1050px){.group{gap:12px}nav .identity{gap:8px}}
 @media(max-width:410px){nav .btn svg,.brand img{display:none}.nav-actions{gap:6px}}
 @media(max-width:350px){nav{width:95%;gap:4px}#language svg{display:none}.brand{font-size:15px}}
+/* Floating playback controls */
+html{scroll-padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+footer{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
+#mini{
+ --mini-color:#ffc1da;--position:0%;
+ position:fixed;z-index:4;inset:auto 0 calc(16px + env(safe-area-inset-bottom));margin:auto;
+ width:min(544px,calc(100% - 32px));padding:10px 14px 5px;
+ background:linear-gradient(120deg,#0a0a0ef5,#111015ef);backdrop-filter:blur(22px);
+ border:1px solid #ffffff24;box-shadow:0 12px 42px #0007,inset 0 1px #ffffff06;
+ border-radius:27px;opacity:0;transform:translateY(calc(100% + 28px + env(safe-area-inset-bottom)));
+ transition:opacity .3s ease,transform .3s cubic-bezier(.22,1,.36,1);
+}
+#mini:not([inert]){opacity:1;transform:none}
+#mini[inert]{pointer-events:none}
+.mini-row,#miniInfo{display:flex;align-items:center;gap:6px}
+#mini button{height:36px;width:36px;flex:none;padding:0;border-radius:50%;background:#ffffff03;color:#dddbe8}
+#mini button:hover{border-color:#ffffff55;color:white}
+#mini button:active,#miniInfo:active{transform:scale(.96)}
+#mini #miniPlay{width:40px;height:40px;background:var(--mini-color);color:#131019;border:0;box-shadow:0 0 19px color-mix(in srgb,var(--mini-color) 20%,transparent)}
+#miniPlay:hover{filter:brightness(1.12)}
+#mini svg{width:16px;height:16px}
+#miniInfo{min-width:0;text-align:left;gap:12px;flex:1;margin-right:6px;transition:transform .16s}
+#miniInfo img{width:44px;height:44px;object-fit:cover;border-radius:12px;flex:none}
+#miniInfo span{min-width:0}
+#miniInfo :is(strong,small){display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#miniInfo strong{font:700 14px/1.45 system-ui;color:#faf8ff;letter-spacing:-.02em}
+#miniInfo small{font:11px/1.6 monospace;color:#bfbdc8}
+.mini-rail{display:flex;align-items:center;position:relative;height:20px;margin-top:4px}
+.mini-rail::before,.mini-rail::after{content:"";pointer-events:none;position:absolute;border-radius:20px}
+.mini-rail::before{width:100%;height:3px;background:linear-gradient(to right,var(--mini-color) var(--position),#ffffff20 var(--position));transition:height .15s}
+.mini-rail::after{left:clamp(5px,var(--position),100% - 5px);width:9px;height:9px;transform:translateX(-50%);background:white;box-shadow:0 0 9px var(--mini-color);opacity:0;transition:opacity .15s}
+@media(hover:hover){.mini-rail:hover::before{height:5px}.mini-rail:hover::after{opacity:1}}
+.mini-rail:active::before{height:6px}
+.mini-rail:active::after,.mini-rail:has(:focus-visible:not(.pointer-seek))::after{opacity:1}
+#miniSeek{margin:0;opacity:0;cursor:pointer;touch-action:none;width:100%;height:100%}
+#mini :is(button,a):focus-visible,.mini-rail:has(:focus-visible:not(.pointer-seek)){outline:2px solid var(--mini-color);outline-offset:2px;border-radius:16px}
+@media(max-width:380px){
+ #mini{padding-inline:10px;width:calc(100% - 20px)}
+ #miniInfo{gap:7px;margin-right:0}
+ #miniInfo img{width:38px;height:38px}
+ .mini-row{gap:4px}
+}
+#miniReturn{display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;color:#bfbdc8;background:#ffffff03}
+#miniReturn:hover{border-color:#ffffff55;color:white}
 </style>
 <body id="top">
 <div id="bloom" aria-hidden="true">
@@ -471,6 +515,16 @@ nav .identity{display:flex;align-items:center;gap:16px}
 <a href="https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku" data-vi="Xem tất cả gói tải và mã kiểm tra SHA-256 ↗︎">View all downloads and SHA-256 checksums ↗︎</a></section>
 </main>
 <footer><span>MusicKioku · Akai Sin</span><a href="https://github.com/Akai-Sin/MusicKioku/issues" data-vi="Báo lỗi ↗︎">Report a bug ↗︎</a><a href="#top" data-vi="Về đầu trang ↑">Back to top ↑</a></footer>
+<aside id="mini" inert>
+ <div class="mini-row">
+  <a id="miniInfo" href="#player"><img alt="" width="44" height="44"><span><strong></strong><small></small></span></a>
+  <button id="miniPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor"/></svg></button>
+  <button id="miniNext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l11-7ZM19 5v14" stroke-linejoin="round"/></svg></button>
+  <a id="miniReturn" href="#player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-7 7 7M12 5v14"/></svg></a>
+ </div>
+ <div class="mini-rail"><input id="miniSeek" type="range" min="0" max="30" step=".05" value="0"></div>
+</aside>
+
 <script>
 const $=s=>document.querySelector(s);
 document.querySelectorAll('a[href^="https"]').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
@@ -752,7 +806,40 @@ const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function label(id,en,vi){
  const node=$(id);node.title=tr(en,vi);node.setAttribute('aria-label',node.title);
 }
+const panel=$('#player'),cover=$('#cover');
+const mini=$('#mini'),miniSeek=$('#miniSeek');
+const compact=matchMedia('(max-width:1023px)');
+let miniFrame=0;
+function miniProgress(){
+ const time=dragId===null?player.currentTime:+seek.value;
+ miniSeek.value=time;
+ mini.style.setProperty('--position',Math.min(100,100*time/(+miniSeek.max||1)).toFixed(3)+'%');
+}
+function miniVisibility(){
+ miniFrame=0;
+ const box=(compact.matches?primaryDeck:panel).getBoundingClientRect();
+ const show=compact.matches ? scrollY>80&&(box.bottom<=72||box.top>=innerHeight-112) : box.bottom<=72;
+ if(show!==mini.inert)return;
+ mini.inert=!show;
+ if(show)miniProgress();
+}
+function scheduleMini(){
+ if(!miniFrame)miniFrame=requestAnimationFrame(miniVisibility);
+}
+const primaryDeck=$('.deck>div:first-child');
+addEventListener('scroll',scheduleMini,{passive:true});
+addEventListener('resize',scheduleMini);
+if('ResizeObserver' in window){
+ const watcher=new ResizeObserver(scheduleMini);
+ watcher.observe(panel);watcher.observe(primaryDeck);
+}
+scheduleMini();
 function controls(){
+ label('#miniPlay',player.paused?'Play':'Pause',player.paused?'Phát':'Tạm dừng');
+ label('#miniNext','Next','Bài tiếp');
+ label('#miniReturn','Back to Now Playing','Về mục Đang phát');
+ label('#miniSeek','Seek','Tua');
+ mini.setAttribute('aria-label',tr('Mini player','Trình phát thu nhỏ'));
  fillSlider(volume);
  const stopped=player.paused,quiet=muted||+volume.value===0;
  label('#toggle',stopped?'Play':'Pause',stopped?'Phát':'Tạm dừng');
@@ -763,6 +850,7 @@ function controls(){
  label('#volume','Volume','Âm lượng');label('#seek','Seek','Tua');
  label('#fade','Crossfade between tracks','Chuyển tiếp giữa các bài');
  $('#playIcon').setAttribute('d',stopped?'M6 3 21 12 6 21Z':'M6 4h4v16H6ZM14 4h4v16h-4Z');
+ $('#miniPlay path').setAttribute('d',$('#playIcon').getAttribute('d'));
  $('#quickPlay path').setAttribute('d',$('#playIcon').getAttribute('d'));
  $('#waves').setAttribute('d',quiet?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q6 7 0 14');
 }
@@ -781,7 +869,6 @@ function queue(){
 }
 const meter=$('#visual').getContext('2d');
 // Sample the cover once, then interpolate the two accent colors inside the player only.
-const panel=$('#player'),cover=$('#cover');
 const fallback=[325,264];
 let colors=['#ffc1da','#b8a3ff','#be5594','#70559c'],paletteFrame;
 function hues(image){
@@ -829,6 +916,7 @@ function tint(pair,ms){
    if(color!==colors[i])panel.style.setProperty(['--tone','--secondary','--wash','--shadow'][i],color);
    return color;
   });
+  mini.style.setProperty('--mini-color',colors[0]);
   queueRail();
   if(!analyser||player.paused||reduce.matches)spectrum();
   if(t<1)paletteFrame=requestAnimationFrame(paint);
@@ -836,6 +924,9 @@ function tint(pair,ms){
  paint(start);
 }
 async function setArtwork(item,ms){
+ $('#miniInfo img').src=item.cover;
+ $('#miniInfo strong').textContent=item.name;
+ $('#miniInfo small').textContent=item.artist||item.format;
  const src=item.cover;
  cover.src=src;
  if(!item.palette){
@@ -856,6 +947,7 @@ function fillSlider(slider){
 }
 function spectrum(){
  cancelAnimationFrame(visualFrame);
+ if(!mini.inert&&!player.paused)miniProgress();
  meter.clearRect(0,0,640,90);
  const live=analyser&&!player.paused&&!reduce.matches&&!document.hidden;
  if(live)analyser.getByteFrequencyData(bins);
@@ -867,7 +959,7 @@ function spectrum(){
    meter.fillRect(i*10,84-j*9,6,5);
   }
  }
- if(live||(!player.paused&&!document.hidden&&!reduce.matches&&tracks[index].lines))visualFrame=requestAnimationFrame(spectrum);
+ if(!player.paused&&!document.hidden&&!reduce.matches)visualFrame=requestAnimationFrame(spectrum);
 }
 const gains=new Map();
 function sound(){
@@ -900,7 +992,7 @@ function finishIntroAudio(){
 function startPreview(event,explicit=false){
  if(!pendingIntro||attempting||document.hidden)return;
  if(event&&!explicit){
-  if(!event.isTrusted||event.defaultPrevented||event.target.closest?.('#quickPlay,#toggle,#queue,#prev,#next,#lines button,#mute,#volume,#seek,#pick'))return;
+  if(!event.isTrusted||event.defaultPrevented||event.target.closest?.('#mini,#quickPlay,#toggle,#queue,#prev,#next,#lines button,#mute,#volume,#seek,#pick'))return;
   if(event.type==='keydown'&&(event.repeat||event.ctrlKey||event.metaKey||event.altKey||['Escape','Shift','Control','Alt','Meta'].includes(event.key)))return;
  }
  let ready;
@@ -983,7 +1075,8 @@ function next(){
 }
 function progress(){
  const time=player.currentTime||0,duration=tracks[index].duration||0;
- seek.max=duration;
+ seek.max=miniSeek.max=duration;
+ miniProgress();
  if(dragId===null){seek.value=time;elapsedLabel.textContent=clock(time)}
  queueRail();
  $('#duration').textContent=clock(duration);
@@ -1011,6 +1104,7 @@ decks.forEach(d=>{
  };
  d.onerror=()=>{if(d===player){stopFade();fail();controls()}};
 });
+$('#miniPlay').onclick=toggle;
 $('#quickPlay').onclick=toggle;
 $('#toggle').onclick=toggle;
 $('#prev').onclick=()=>{if(player.currentTime>3||tracks.length===1){stopFade();player.currentTime=0}else select((index+tracks.length-1)%tracks.length)};
@@ -1021,7 +1115,7 @@ function prepareNext(){
  const url=tracks[index+1].url;
  if(spare.paused&&spare.getAttribute('src')!==url){spare.preload='auto';spare.src=url}
 }
-$('#next').onclick=()=>select(next(),pressed('#fade')&&!player.paused&&tracks.length>1);
+$('#miniNext').onclick=$('#next').onclick=()=>select(next(),pressed('#fade')&&!player.paused&&tracks.length>1);
 for(const id of ['#shuffle','#repeat','#fade'])$(id).onclick=()=>{
  $(id).setAttribute('aria-pressed',!pressed(id));if(id==='#fade'&&!pressed(id))stopFade();queueRail();
 };
@@ -1095,8 +1189,9 @@ reduce.addEventListener('change',queueRail);
 sizeRail();
 
 function previewSeek(event){
- const box=seek.getBoundingClientRect();
+ const box=event.currentTarget.getBoundingClientRect();
  seek.value=(event.clientX-box.left)/box.width*Number(seek.max);
+ miniProgress();
  elapsedLabel.textContent=clock(+seek.value);
  queueRail();
 }
@@ -1105,33 +1200,36 @@ function commitSeek(){
  if(!player.readyState)player.preload='auto';
  player.currentTime=+seek.value;
  syncLines(+seek.value,true);
+ miniProgress();
  elapsedLabel.textContent=clock(+seek.value);
  queueRail();
 }
-seek.onpointerdown=event=>{
- if(!event.isPrimary||event.button!==0||dragId!==null||!Number(seek.max))return;
- event.preventDefault();
- seek.classList.add('pointer-seek');
- seek.focus({preventScroll:true});
- dragId=event.pointerId;seek.setPointerCapture(dragId);previewSeek(event);
-};
-seek.onpointermove=event=>{if(event.pointerId===dragId)previewSeek(event)};
-seek.onpointerup=event=>{
- if(event.pointerId!==dragId)return;
- previewSeek(event);dragId=null;commitSeek();
-};
-seek.onpointercancel=seek.onlostpointercapture=event=>{
- if(event.pointerId===dragId){dragId=null;progress()}
-};
-seek.oninput=()=>{if(dragId===null)commitSeek()};
-seek.onblur=()=>seek.classList.remove('pointer-seek');
-seek.onkeydown=event=>{
- seek.classList.remove('pointer-seek');
- if(dragId!==null||!['ArrowLeft','ArrowRight'].includes(event.key))return;
- event.preventDefault();
- seek.value=player.currentTime+(event.key==='ArrowLeft'?-5:5);
- commitSeek();
-};
+for(const slider of [seek,miniSeek]){
+ slider.onpointerdown=event=>{
+  if(!event.isPrimary||event.button!==0||dragId!==null||!Number(seek.max))return;
+  event.preventDefault();
+  slider.classList.add('pointer-seek');
+  slider.focus({preventScroll:true});
+  dragId=event.pointerId;slider.setPointerCapture(dragId);previewSeek(event);
+ };
+ slider.onpointermove=event=>{if(event.pointerId===dragId)previewSeek(event)};
+ slider.onpointerup=event=>{
+  if(event.pointerId!==dragId)return;
+  previewSeek(event);dragId=null;commitSeek();
+ };
+ slider.onpointercancel=slider.onlostpointercapture=event=>{
+  if(event.pointerId===dragId){dragId=null;progress()}
+ };
+ slider.oninput=()=>{if(dragId===null){seek.value=slider.value;commitSeek()}};
+ slider.onblur=()=>slider.classList.remove('pointer-seek');
+ slider.onkeydown=event=>{
+  slider.classList.remove('pointer-seek');
+  if(dragId!==null||!['ArrowLeft','ArrowRight'].includes(event.key))return;
+  event.preventDefault();
+  seek.value=player.currentTime+(event.key==='ArrowLeft'?-5:5);
+  commitSeek();
+ };
+}
 volume.oninput=()=>{manual();muted=false;levels();controls()};
 $('#mute').onclick=()=>{manual();if(+volume.value===0){volume.value=.3;muted=false}else muted=!muted;levels();controls()};
 const file=$('#file');
