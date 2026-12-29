@@ -20,9 +20,14 @@ nav{height:72px}
 a{color:inherit;text-decoration:none}
 a:hover,summary:hover{color:var(--accent)}
 button,.btn{cursor:pointer;font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:#ffffff09;color:inherit;padding:12px 21px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:background-color .2s,border-color .2s,color .2s,transform .2s}
-button:hover,.btn:not(.primary):hover,.chip[aria-pressed=true]{color:white;background:#35284e;border-color:var(--accent)}
-.primary{background:linear-gradient(112deg,#7350e8,#9450dc);box-shadow:0 6px 30px #8553ee30,inset 0 0 0 100px transparent;border-radius:40px;color:white;transition:box-shadow .2s ease,border-color .2s ease}
-.primary:hover{color:white;border-color:var(--accent);box-shadow:0 6px 30px #8553ee59,inset 0 0 0 100px #ffffff16}
+button:hover,a.btn:hover,.chip[aria-pressed=true]{color:white;background:#35284e;border-color:var(--accent)}
+/* Keep the link stationary while its visible face lifts. */
+.primary{display:inline-flex;border-radius:40px}
+.primary>.btn{pointer-events:none;background:linear-gradient(112deg,#7350e8,#9450dc);box-shadow:0 6px 30px #8553ee30,inset 0 0 0 100px transparent;border-radius:40px;color:white;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .primary:hover>.btn{transform:translateY(-2px)}
+}
+.primary:hover>.btn{color:white;border-color:var(--accent);box-shadow:0 6px 30px #8553ee59,inset 0 0 0 100px #ffffff16}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav .btn{padding:7px 17px}
 #sky{position:fixed;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%;height:100lvh}
@@ -115,7 +120,7 @@ nav{height:60px}.btn,nav .btn{font-size:13px;padding:10px 14px}.modes{gap:7px}.c
 #track.filename{text-wrap:nowrap}
 .row{flex-wrap:wrap;gap:8px}
 .deck{grid-template-columns:1fr;padding:20px;gap:16px;text-align:center}.disc{width:96px;margin:auto}.row{padding:14px}
-section{margin-bottom:70px}#download{padding:30px 14px}summary{font-size:16px}#download .btn{width:100%}}
+section{margin-bottom:70px}#download{padding:30px 14px}summary{font-size:16px}#download .primary,#download .btn{width:100%}}
 @media(max-width:480px){
  .modes{display:grid;grid-template-columns:repeat(2,1fr);max-width:330px;margin-inline:auto}
  .modes span{grid-column:1/-1}
@@ -230,7 +235,7 @@ nav .identity{display:flex;align-items:center;gap:16px}
 <button id="language" type="button" lang="vi" data-short="VI" aria-label="Tiếng Việt" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><span>Tiếng Việt</span></button>
 <a class="brand" href="#top"><img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/assets/icon/icon.png" alt="">MusicKioku</a></div>
 <div class="group"><a href="#player" data-vi="Nghe thử">Try the player</a><a href="#screens" data-vi="Giao diện">Showcase</a><a href="#faq">FAQ</a><a href="https://github.com/Akai-Sin/MusicKioku">GitHub ↗︎</a></div>
-<a class="btn primary" href="#download"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> <span data-vi="Tải về">Download</span></a>
+<a class="primary" href="#download"><span class="btn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> <span data-vi="Tải về">Download</span></span></a>
 </nav></header>
 <main>
 <div class="hero">
@@ -238,7 +243,7 @@ nav .identity{display:flex;align-items:center;gap:16px}
 <div class="label">Windows · Linux · macOS</div>
 <h1><span data-vi="Hai dịch vụ.">Two services.</span><br><span data-vi="Một nơi để">One place</span><br><em data-vi="nghe nhạc.">to listen.</em></h1>
 <p data-vi="Nghe YouTube Music và Spotify trong MusicKioku. Hát theo lời nhạc đồng bộ, chuyển bài mượt mà với AutoMix và thưởng thức âm thanh Bit-Perfect.">Listen to YouTube Music and Spotify in MusicKioku. Sing along with synced lyrics, blend tracks with AutoMix and enjoy bit-perfect audio.</p>
-<div class="actions"><a class="btn primary" href="#download"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> <span data-vi="Tải MusicKioku">Download MusicKioku</span></a><a class="btn" href="https://github.com/Akai-Sin/MusicKioku"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg><span data-vi="Mã nguồn">Source code</span></a></div>
+<div class="actions"><a class="primary" href="#download"><span class="btn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> <span data-vi="Tải MusicKioku">Download MusicKioku</span></span></a><a class="btn" href="https://github.com/Akai-Sin/MusicKioku"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg><span data-vi="Mã nguồn">Source code</span></a></div>
 <div class="modes"><span data-vi="NỀN">BACKGROUND</span><button class="chip" data-mode="1" data-vi="Hoa anh đào">Cherry Blossom</button><button class="chip" data-mode="0" data-vi="Sao đêm">Stars</button><button class="chip" data-mode="2" data-vi="Lưới điểm">Dot grid</button><button class="chip" data-mode="3" data-vi="Tắt">Off</button></div>
 </div>
 <div class="art" aria-hidden="true"><img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/assets/icon/icon.png" alt=""><b>✦</b><b>✦</b></div>
@@ -264,10 +269,10 @@ nav .identity{display:flex;align-items:center;gap:16px}
 <details><summary data-vi="Trình phát trên trang có gì khác ứng dụng?">How does the web player differ from the desktop app?</summary><p data-vi="Trên web, bạn có thể nghe tệp nhạc mà trình duyệt hỗ trợ. Để dùng YouTube Music, Spotify, AutoMix và lời bài hát đồng bộ, hãy tải ứng dụng cho máy tính.">The web player plays local audio files supported by your browser. Download the desktop app for YouTube Music, Spotify, AutoMix and synced lyrics.</p></details>
 </section>
 <section id="download" class="panel"><span class="label" data-vi="Mã nguồn mở · GPL-3.0">Open source · GPL-3.0</span><h2><span data-vi="Tải">Download</span> <em>MusicKioku</em></h2>
-<div class="actions"><a class="btn primary" href="https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Setup.exe"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> Windows x64</a>
-<a class="btn primary" href="https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku_amd64.deb"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> Linux x64</a>
-<a class="btn primary" href="https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku_arm64.deb"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> Linux ARM64</a>
-<a class="btn primary" href="https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-macOS.dmg"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> macOS</a></div>
+<div class="actions"><a class="primary" href="https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-Setup.exe"><span class="btn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> Windows x64</span></a>
+<a class="primary" href="https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku_amd64.deb"><span class="btn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> Linux x64</span></a>
+<a class="primary" href="https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku_arm64.deb"><span class="btn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> Linux ARM64</span></a>
+<a class="primary" href="https://github.com/Akai-Sin/MusicKioku/releases/download/MusicKioku/MusicKioku-macOS.dmg"><span class="btn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> macOS</span></a></div>
 <a href="https://github.com/Akai-Sin/MusicKioku/releases/tag/MusicKioku" data-vi="Xem tất cả gói tải và mã kiểm tra SHA-256 ↗︎">View all downloads and SHA-256 checksums ↗︎</a></section>
 </main>
 <footer><span>MusicKioku · Akai Sin</span><a href="https://github.com/Akai-Sin/MusicKioku/issues" data-vi="Báo lỗi ↗︎">Report a bug ↗︎</a><a href="#top" data-vi="Về đầu trang ↑">Back to top ↑</a></footer>
