@@ -638,7 +638,9 @@ footer{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 <section id="faq"><span class="label">FAQ</span><h2 data-vi="Câu hỏi thường gặp">Frequently asked questions</h2>
 <details><summary data-vi="MusicKioku có miễn phí không?">Is MusicKioku free?</summary><p data-vi="MusicKioku là phần mềm miễn phí, mã nguồn mở theo giấy phép GPL-3.0. Các dịch vụ nghe nhạc có điều kiện sử dụng riêng.">MusicKioku is free and open source under the GPL-3.0 license. Each streaming service has its own terms of use.</p></details>
 <details><summary data-vi="AutoMix hoạt động thế nào?">How does AutoMix work?</summary><p data-vi="AutoMix chuyển tiếp giữa hai bài bằng cách giảm dần âm lượng bài đang phát và tăng dần âm lượng bài tiếp theo. Bạn có thể chọn chế độ chuyển bài trong hàng đợi.">AutoMix fades out the current track as it fades in the next one. You can choose a transition mode in the queue.</p></details>
-<details><summary data-vi="Làm sao để nghe nhạc FLAC?">How can I play FLAC files?</summary><p data-vi="Cài tiện ích mở rộng hỗ trợ FLAC và thiết lập nguồn nhạc tương thích. Khả năng phát lossless phụ thuộc vào nguồn của từng bài.">Install an extension that supports FLAC and set up a compatible music source. Lossless playback depends on the source available for each track.</p></details>
+<details><summary data-vi="FLAC và lossless khác nhau thế nào?">What’s the difference between FLAC and lossless?</summary><p data-vi="Lossless là cách nén cho phép khôi phục nguyên vẹn dữ liệu âm thanh ban đầu. FLAC là một định dạng dùng cách nén này, giúp giảm dung lượng tệp mà vẫn giữ nguyên dữ liệu âm thanh.">Lossless compression lets you recover the original audio data exactly. FLAC is a file format that uses this technique to save space without losing audio data.</p></details>
+<details><summary data-vi="Làm sao để nghe FLAC bằng tiện ích mở rộng (extension)?">How do I use an extension to play FLAC tracks?</summary><p data-vi="Trong ứng dụng MusicKioku trên máy tính, mở mục Extensions, cài tiện ích hỗ trợ FLAC rồi làm theo hướng dẫn của tiện ích để kết nối nguồn nhạc. Sau đó, chọn một bài có bản FLAC trong nguồn đã kết nối.">In the MusicKioku desktop app, open Extensions and install an extension that supports FLAC. Follow its setup instructions to connect a music source, then choose a track available in FLAC from that source.</p></details>
+<details><summary data-vi="Vì sao đã cài tiện ích mà một số bài vẫn không phát lossless?">Why are some tracks still unavailable in lossless after I install an extension?</summary><p data-vi="Mỗi bài cần có bản lossless trong nguồn nhạc đã kết nối. Nếu nguồn chỉ có bản MP3 hoặc AAC, tiện ích không thể khôi phục phần âm thanh đã mất khi nén. Hãy kiểm tra xem nguồn có bản lossless của đúng bài và phiên bản bạn chọn hay không.">Your connected source needs a lossless copy of the specific recording you selected. If it only offers MP3 or AAC, the extension can’t restore audio data lost during compression. Check whether the source offers that version of the track in a lossless format.</p></details>
 <details><summary data-vi="Trình phát trên trang có gì khác ứng dụng?">How does the web player differ from the desktop app?</summary><p data-vi="Trên web, bạn có thể nghe thử Unveil, IRIS OUT, JANE DOE và 白日夢, thêm 5 bài từ máy, chuyển bài với AutoMix và nạp lời LRC. Tải ứng dụng máy tính để dùng YouTube Music và Spotify.">Preview Unveil, IRIS OUT, JANE DOE and 白日夢, add up to five local tracks, try AutoMix and load timed LRC lyrics here. Download the desktop app for YouTube Music and Spotify.</p></details>
 </section>
 <section id="download" class="panel"><span class="label" data-vi="Mã nguồn mở · GPL-3.0">Open source · GPL-3.0</span><h2><span data-vi="Tải">Download</span> <em>MusicKioku</em></h2>
@@ -1910,5 +1912,37 @@ function openLegacyLink(){
 }
 addEventListener('hashchange',openLegacyLink);
 openLegacyLink();
+
+// Some mobile browsers switch desktop mode without navigating.
+if(navigator.maxTouchPoints>0){
+ const mobileAgent=()=>/Mobile|iPhone|iPod/i.test(navigator.userAgent);
+ const initialAgent=mobileAgent();
+ const screenKey=()=>[screen.width,screen.height,screen.orientation?.angle].join('/');
+ const desktopLayout=()=>screen.width>0 && screen.width<768 &&
+  innerWidth>=900 && innerWidth>screen.width*1.4;
+ let baseline, timer, reloading=false;
+ function checkSiteMode(){
+  clearTimeout(timer);
+  timer=setTimeout(()=>{
+   if(reloading||document.hidden)return;
+   const key=screenKey(), desktop=desktopLayout();
+   if(mobileAgent()!==initialAgent ||
+      (baseline?.key===key && baseline.desktop!==desktop)){
+    reloading=true;
+    location.reload();
+    return;
+   }
+   baseline={key,desktop};
+  },350);
+ }
+ addEventListener('pageshow',()=>{
+  baseline??={key:screenKey(),desktop:desktopLayout()};
+  checkSiteMode();
+ });
+ addEventListener('resize',checkSiteMode);
+ addEventListener('focus',checkSiteMode);
+ document.addEventListener('visibilitychange',checkSiteMode);
+ addEventListener('pagehide',()=>clearTimeout(timer));
+}
 </script>
 </body></html>
