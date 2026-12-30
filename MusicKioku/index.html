@@ -23,7 +23,7 @@ nav,footer,.row,.brand,.group{display:flex;align-items:center;justify-content:sp
 nav{height:72px}
 .brand,h1,h2,h3,.label,.chip,summary{font-family:'Cascadia Mono','SFMono-Regular',Consolas,'Liberation Mono',monospace}
 .brand{font-size:20px;letter-spacing:-1px;font-weight:bold;gap:8px}
-.brand img{width:40px}
+.brand img{width:40px;aspect-ratio:1;object-fit:contain;flex:none}
 .group{gap:28px;color:var(--mute);font-size:14px}
 a{color:inherit;text-decoration:none}
 a:hover,summary:hover{color:var(--accent)}
@@ -301,7 +301,6 @@ nav .identity{display:flex;align-items:center;gap:16px}
  #language:after{content:attr(data-short)}
  nav .btn{padding:9px 11px;gap:5px}
 }
-@media(max-width:370px){nav .btn svg,.brand img{display:none}}
 #bloom{display:none}
 @keyframes unfold{
  from{transform:rotate(-18deg) scale(.12,.19)}
@@ -377,8 +376,18 @@ nav .identity{display:flex;align-items:center;gap:16px}
 .nav-actions{display:flex;align-items:center;gap:10px}
 #quickPlay{width:40px;height:40px;padding:0;border-radius:50%;color:#ffd2df}
 @media(max-width:1050px){.group{gap:12px}nav .identity{gap:8px}}
-@media(max-width:410px){nav .btn svg,.brand img{display:none}.nav-actions{gap:6px}}
-@media(max-width:350px){nav{width:95%;gap:4px}#language svg{display:none}.brand{font-size:15px}}
+@media(max-width:410px){
+ nav .btn svg{display:none}
+ nav,.nav-actions,nav .identity,.brand{gap:5px}
+ .brand img{width:28px}
+ nav .btn{padding-inline:9px}
+}
+@media(max-width:350px){
+ nav{width:95%;gap:4px}
+ #language svg{display:none}
+ .brand{font-size:15px}
+ .brand img{width:25px}
+}
 /* Floating playback controls */
 html{scroll-padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 footer{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
