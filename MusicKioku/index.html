@@ -44,7 +44,7 @@ nav .btn{padding:7px 17px}
 h1{font-size:clamp(44px,5.35vw,74px);letter-spacing:-.065em;line-height:1.08;margin:22px 0}
 em{font-style:normal;color:#c1a5ff;background:linear-gradient(100deg,#a7baff,#d5acff,#ffbad8);background-clip:text;-webkit-text-fill-color:transparent}
 p{color:var(--mute);max-width:590px;margin:0 0 26px;font-size:17px}
-.actions,.modes,#tabs{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actions,.modes{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .modes{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
 .chip{font-size:12px;padding:6px 12px;border-radius:30px;font-weight:400}
 .modes span{font-size:11px;color:var(--mute);letter-spacing:2px}
@@ -192,21 +192,55 @@ section{margin-bottom:108px}
 }
 small,footer{color:var(--mute)}
 h2{font-size:clamp(30px,4vw,48px);line-height:1.15;letter-spacing:-.055em;margin:16px 0 32px}
-#screens{text-align:center}
-#tabs{justify-content:center;margin-bottom:22px}
-#preview{padding:0;width:min(100%,920px);cursor:zoom-in}
-#preview img,dialog img{display:block;width:100%;height:auto}
+#screens h2{font-size:clamp(30px,3.2vw,38px);margin:10px 0 12px}
+.gallery-heading p{max-width:680px;font-size:16px;margin-bottom:36px}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.shot{
+ display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+ min-width:0;text-align:left;padding:12px 12px 16px;gap:0;background:#15141eee;
+ border:1px solid #ffffff16;border-radius:20px;cursor:zoom-in;overflow:hidden;
+ transition:background-color .25s,border-color .25s
+}
+.shot:hover{border-color:#b59aff66;background:#1b1926}
+.shot strong,.shot small{margin:0 4px;line-height:1.5}
+.shot strong{font-size:14px;letter-spacing:-.02em;margin-top:12px}
+.shot small{margin-top:4px;font-size:12px;font-weight:400}
+.shot-art{display:block;overflow:hidden;background:#09090f;border-radius:12px;outline:1px solid #ffffff14;aspect-ratio:1200/780}
+.shot img{display:block;width:100%;height:auto;transition:transform .3s ease}
+@media(hover:hover){.shot:hover img{transform:scale(1.02)}}
+@media(prefers-reduced-motion:no-preference){
+ .wave .shot{transition:opacity .65s var(--lag),transform .65s cubic-bezier(.22,1,.36,1) var(--lag),background-color .25s,border-color .25s}
+ .wave .shot:not(.shown):not(:focus-visible){opacity:0;transform:translateY(56px) scale(.97);transition-delay:0s}
+ .shot:nth-child(3n+1){--lag:0ms}
+ .shot:nth-child(3n+2){--lag:90ms}
+ .shot:nth-child(3n){--lag:180ms}
+}
+@media(max-width:767px){
+ .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .gallery-heading p{font-size:14px;margin-bottom:24px}
+ .shot{border-radius:15px;padding:8px 8px 11px}
+ .shot-art{border-radius:9px}
+ .shot strong,.shot small{margin-inline:2px;line-height:1.38}
+ .shot strong{font-size:12px;margin-top:10px}
+ .shot small{font-size:11px}
+ .shot:nth-child(odd){--lag:0ms}
+ .shot:nth-child(even){--lag:70ms}
+ .wave .shot:not(.shown):not(:focus-visible){transform:translateY(32px) scale(.97)}
+}
 html:has(dialog[open]){overflow:hidden}
-dialog{padding:0;border:0;width:min(94vw,135vh);width:min(94vw,135dvh);border-radius:14px;background:#100f19;overscroll-behavior:contain}
-.zoom-area{overflow:auto;max-height:88dvh;overscroll-behavior:contain}
-.zoom-area img{cursor:zoom-in}
+dialog{padding:0;border:0;width:min(92vw,106dvh,1200px);max-height:96dvh;color:#faf8ff;background:transparent;overscroll-behavior:contain}
+dialog::backdrop{background:#040408ed;backdrop-filter:blur(12px)}
+.shot-bar{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:4px 3px}
+#shot-count{display:block;color:var(--mute);font:11px monospace}
+#shot-title{display:block;margin-top:3px;font-size:16px}
+#shot-caption{font-size:13px;color:#c4c0d2;text-align:center}
+dialog button{border-radius:50%;flex:none;width:40px;height:40px;padding:0;background:#191722}
+.zoom-area{margin:10px 0;overflow:auto;border-radius:16px;border:1px solid #ffffff26;max-height:calc(96dvh - 143px);overscroll-behavior:contain;background:#0e0d15}
+.zoom-area img:not([hidden]){display:block;width:100%;height:auto;cursor:zoom-in;touch-action:pan-y pinch-zoom}
 .zoom-area img:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
-.zoom-area.expanded img{width:200%;cursor:zoom-out}
-#preview[aria-busy=true]{cursor:progress}
-#preview[aria-busy=true] img{opacity:.75}
-#shot-error{margin:12px auto;color:#ffc8dd}
-dialog::backdrop{background:#040408e6}
-dialog button{position:absolute;right:8px;top:8px;width:40px;height:40px;padding:0;background:#171323ed}
+.zoom-area.expanded img:not([hidden]){width:200%;cursor:zoom-out;touch-action:auto}
+#shot-error{padding:20px;text-align:center;color:#ffc8dd}
+@media(max-height:500px){dialog{width:min(90vw,calc((97dvh - 124px)*1.54))}.zoom-area{margin:4px 0;max-height:calc(96dvh - 112px)}#shot-caption{font-size:11px}}
 details{padding:22px 0;border-bottom:1px solid var(--line)}
 summary{position:relative;padding-right:32px;cursor:pointer;font-size:19px;list-style:none;font-weight:bold;letter-spacing:-.04em}
 /* Keep keyboard navigation visible without the browser's blue touch flash. */
@@ -246,7 +280,7 @@ h1{font-size:clamp(36px,8.7vw,58px)}.actions,.modes{justify-content:center}p{mar
 .label{font-size:10px;letter-spacing:1.2px}.brand{font-size:17px}.brand img{width:32px}
 nav{height:60px}.btn,nav .btn{font-size:13px;padding:10px 14px}.modes{gap:7px}.chip{font-size:12px;padding:7px 10px;min-height:40px}
 .modes span{flex-basis:100%}
-#tabs{gap:7px}
+
 .row{flex-wrap:wrap;gap:8px}
 .row{padding:14px}
 section{margin-bottom:70px}#download{padding:30px 14px}summary{font-size:16px}#download .primary,#download .btn{width:100%}}
@@ -495,11 +529,26 @@ footer{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 </div>
 </div>
 </section>
-<section id="screens"><span class="label" data-vi="Bên trong MusicKioku">Inside MusicKioku</span><h2 data-vi="Giao diện ứng dụng">Showcase</h2>
-<div id="tabs"></div>
-<button id="preview" class="panel" aria-label="Enlarge screenshot"><img width="1200" height="780" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/docs/screenshots/jane-doe.png" alt="Lyrics"></button>
-<p id="shot-error" role="status" hidden data-vi="Không tải được ảnh. Hãy chọn lại để thử lần nữa.">Image unavailable. Select the tab again to retry.</p>
-<dialog aria-labelledby="zoom-title"><div class="zoom-area"><img id="zoom-title" role="button" tabindex="0" aria-pressed="false" alt=""></div><button aria-label="Close">✕</button></dialog>
+<section id="screens" aria-labelledby="show-heading">
+<div class="gallery-heading">
+<span class="label" data-vi="Bên trong MusicKioku">Inside MusicKioku</span>
+<h2 id="show-heading" data-vi="Giao diện ứng dụng">Showcase</h2>
+<p data-vi="Khám phá MusicKioku trên máy tính. Chọn một ảnh để xem chi tiết.">Explore MusicKioku on desktop. Select a screenshot for a closer look.</p>
+</div>
+<div class="gallery"></div>
+<dialog aria-labelledby="shot-title" aria-describedby="shot-caption">
+ <div class="shot-bar">
+  <div aria-live="polite"><span id="shot-count"></span><strong id="shot-title"></strong></div>
+  <button id="shot-close" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+ </div>
+ <div class="zoom-area"><img id="zoom-title" role="button" tabindex="0" aria-pressed="false" alt="" width="1200" height="780" draggable="false">
+ <div id="shot-error" role="status" hidden data-vi="Không tải được ảnh. Hãy mở lại để thử lần nữa.">Image unavailable. Reopen to retry.</div></div>
+ <div class="shot-bar">
+  <button id="shot-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span id="shot-caption"></span>
+  <button id="shot-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+ </div>
+</dialog>
 </section>
 <section id="faq"><span class="label">FAQ</span><h2 data-vi="Câu hỏi thường gặp">Frequently asked questions</h2>
 <details><summary data-vi="MusicKioku có miễn phí không?">Is MusicKioku free?</summary><p data-vi="MusicKioku là phần mềm miễn phí, mã nguồn mở theo giấy phép GPL-3.0. Các dịch vụ nghe nhạc có điều kiện sử dụng riêng.">MusicKioku is free and open source under the GPL-3.0 license. Each streaming service has its own terms of use.</p></details>
@@ -587,7 +636,7 @@ function observeSections(){
   }
  },{rootMargin:'56px 0px'});
  document.querySelectorAll('#faq details').forEach((el,i)=>el.style.setProperty('--delay',i*40+'ms'));
- document.querySelectorAll('#screens,#faq h2,#faq details,#download,footer').forEach(el=>{
+ document.querySelectorAll('.gallery-heading,#faq h2,#faq details,#download,footer').forEach(el=>{
   el.classList.add('reveal');
   observer.observe(el);
  });
@@ -1562,56 +1611,92 @@ document.addEventListener('visibilitychange',spectrum);
 reduce.addEventListener('change',spectrum);
 controls();queue();spectrum();lyrics();progress();
 addEventListener("resize",()=>followLine(true));
-const shotLabels=['Lyrics','Home','AutoMix','Bit-Perfect','Song info','Playlist','Extensions'];
-const shots=[['Lời bài hát','jane-doe'],['Trang chủ','youtube-music-home'],['AutoMix','queue-mix-modes'],['Bit-Perfect','sound-bit-perfect'],['Thông tin bài hát','song-info-stream'],['Playlist','j-pop-playlist'],['Tiện ích','extension-store-pair']];
-const preview=$('#preview'),pic=$('#preview img'),dialog=$('dialog');
-const zoom=$('.zoom-area'),zoomPic=$('#zoom-title'),shotError=$('#shot-error');
-let latestRequest=0;
+const gallery=$('.gallery'),dialog=$('dialog'),zoom=$('.zoom-area'),zoomPic=$('#zoom-title');
+const shots=[
+ ['jane-doe','Lyrics','Lời bài hát','Follow the words as the song plays.','Theo dõi từng chữ theo nhịp bài hát.'],
+ ['youtube-music-home','Home','Trang chủ','Browse mixes and recommendations on YouTube Music.','Khám phá nhạc và các bản phối trên YouTube Music.'],
+ ['queue-mix-modes','AutoMix','AutoMix','Choose how songs blend into one another.','Chọn cách chuyển tiếp giữa các bài hát.'],
+ ['sound-bit-perfect','Bit-Perfect','Bit-Perfect','Set up audio output for bit-perfect playback.','Thiết lập đầu ra âm thanh cho chế độ Bit-Perfect.'],
+ ['song-info-stream','Song info','Thông tin bài hát','Check the stream format, bitrate and sample rate.','Xem định dạng, tốc độ bit và tần số lấy mẫu.'],
+ ['j-pop-playlist','Playlist','Danh sách phát','Browse tracks in a J-Pop playlist.','Duyệt các bài hát trong danh sách nhạc J-Pop.'],
+ ['extension-store-pair','Extensions','Tiện ích','Find and manage playback extensions.','Tìm và quản lý tiện ích phát nhạc.']
+];
+let shotIndex=0;
 function updateShotLabel(){
- pic.alt=$('#tabs [aria-pressed=true]').textContent;
+ const [,title,vi,caption,viCaption]=shots[shotIndex];
+ $('#shot-title').textContent=tr(title,vi);
+ $('#shot-count').textContent=(shotIndex+1)+' / '+shots.length;
+ $('#shot-caption').textContent=tr(caption,viCaption);
+ zoomPic.alt=tr(title,vi);
+ label('#shot-close','Close','Đóng');
+ label('#shot-prev','Previous screenshot','Ảnh trước');
+ label('#shot-next','Next screenshot','Ảnh tiếp theo');
 }
-async function selectShot(button,path){
- const request=++latestRequest;
- const current=$('#tabs [aria-pressed=true]');
- shotError.hidden=true;
- preview.removeAttribute('aria-busy');
- if(current===button&&pic.naturalWidth)return;
- preview.setAttribute('aria-busy','true');
- const next=new Image();
- next.src='https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/docs/screenshots/'+path+'.png';
- try{
-  await next.decode();
-  if(request!==latestRequest)return;
-  current.setAttribute('aria-pressed','false');
-  button.setAttribute('aria-pressed','true');
-  pic.src=next.src;
-  updateShotLabel();
-  if(!reduce.matches&&pic.animate){
-   pic.getAnimations().forEach(animation=>animation.cancel());
-   pic.animate([{opacity:.72,transform:'scale(.99)'},{opacity:1,transform:'scale(1)'}],
-    {duration:220,easing:'ease-out'});
-  }
- }catch{
-  if(request===latestRequest)shotError.hidden=false;
- }finally{
-  if(request===latestRequest)preview.removeAttribute('aria-busy');
- }
-}
-shots.forEach(([name,path],i)=>{
- const b=document.createElement('button');b.className='chip';b.dataset.vi=name;b.textContent=shotLabels[i];b.setAttribute('aria-pressed',i===0);
- b.onclick=()=>selectShot(b,path);
- $('#tabs').append(b);
-});
-pic.onerror=()=>shotError.hidden=false;
-if(pic.complete&&!pic.naturalWidth)shotError.hidden=false;
-preview.onclick=()=>{
- if(preview.hasAttribute('aria-busy'))return;
- if(!pic.naturalWidth){$('#tabs [aria-pressed=true]').click();return}
+function showShot(n){
+ shotIndex=(n+shots.length)%shots.length;
+ const image=gallery.children[shotIndex].querySelector('img');
  zoom.classList.remove('expanded');
  zoomPic.setAttribute('aria-pressed','false');
- zoomPic.src=pic.src;zoomPic.alt=pic.alt;
- dialog.showModal();
+ zoom.scrollTo(0,0);
+ updateShotLabel();
+ $('#shot-error').hidden=true;
+ zoomPic.hidden=false;
+ zoomPic.src=image.src;
+ if(!dialog.open)dialog.showModal();
+}
+for(const [i,[file,title,vi,caption,viCaption]] of shots.entries()){
+ const card=document.createElement('button');
+ card.className='shot';
+ card.setAttribute('aria-haspopup','dialog');
+ card.innerHTML='<span class="shot-art"><img alt="" width="1200" height="780" loading="lazy" decoding="async"></span><strong></strong><small></small>';
+ const image=card.querySelector('img');
+ image.src='https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/docs/screenshots/'+file+'.png';
+ image.onerror=()=>{image.alt=card.querySelector('strong').textContent};
+ const name=card.querySelector('strong'),info=card.querySelector('small');
+ name.textContent=title;name.dataset.vi=vi;
+ info.textContent=caption;info.dataset.vi=viCaption;
+ card.onclick=()=>showShot(i);
+ gallery.append(card);
+}
+if('IntersectionObserver' in window){
+ gallery.classList.add('wave');
+ const wave=new IntersectionObserver(entries=>{
+  for(const entry of entries)entry.target.classList.toggle('shown',entry.isIntersecting);
+ },{threshold:.1,rootMargin:'0px 0px -20px'});
+ for(const card of gallery.children)wave.observe(card);
+}
+updateShotLabel();
+zoomPic.onerror=()=>{zoomPic.hidden=true;$('#shot-error').hidden=false};
+zoomPic.onload=()=>{
+ const thumb=gallery.children[shotIndex].querySelector('img');
+ if(thumb.complete&&!thumb.naturalWidth)thumb.src=zoomPic.src;
+ if(!reduce.matches&&zoomPic.animate)zoomPic.animate([{opacity:.5},{opacity:1}],{duration:180});
 };
+$('#shot-close').onclick=()=>dialog.close();
+$('#shot-prev').onclick=()=>showShot(shotIndex-1);
+$('#shot-next').onclick=()=>showShot(shotIndex+1);
+dialog.onkeydown=e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault();showShot(shotIndex+(e.key==='ArrowRight'?1:-1));
+ }
+};
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+// A zoomed image keeps native panning instead of switching screenshots.
+let swipeStart=null;
+zoom.addEventListener('touchstart',event=>{
+ swipeStart=event.touches.length===1&&!zoom.classList.contains('expanded')?event.touches[0]:null;
+},{passive:true});
+zoom.addEventListener('touchcancel',()=>{swipeStart=null});
+zoom.addEventListener('touchend',event=>{
+ if(!swipeStart)return;
+ const dx=event.changedTouches[0].clientX-swipeStart.clientX;
+ const dy=event.changedTouches[0].clientY-swipeStart.clientY;
+ swipeStart=null;
+ if(Math.abs(dx)>48&&Math.abs(dx)>1.5*Math.abs(dy)){
+  event.preventDefault();
+  showShot(shotIndex+(dx<0?1:-1));
+ }
+},{passive:false});
 zoomPic.onkeydown=event=>{
  if(event.key==='Enter'||event.key===' '){
   event.preventDefault();
@@ -1627,8 +1712,6 @@ zoomPic.onclick=event=>{
   zoom.scrollTop=y*zoom.scrollHeight-zoom.clientHeight/2;
  }
 };
-$('dialog button').onclick=()=>dialog.close();
-dialog.onclick=event=>{if(event.target===dialog)dialog.close()};
 const language=$('#language'),description=$('meta[name=description]');
 const englishDescription=description.content;
 const labels=Array.from(document.querySelectorAll('[data-vi]:not(meta)'),el=>[el,el.textContent]);
@@ -1643,8 +1726,6 @@ function setLanguage(lang){
  }
  controls();queue();followLine(true);
  updateShotLabel();
- $('#preview').setAttribute('aria-label',vi?'Phóng to ảnh':'Enlarge screenshot');
- $('dialog button').setAttribute('aria-label',vi?'Đóng':'Close');
  language.lang=vi?'en':'vi';
  language.dataset.short=vi?'EN':'VI';
  const target=vi?'English':'Tiếng Việt';
