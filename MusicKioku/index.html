@@ -360,11 +360,22 @@ nav .identity{display:flex;align-items:center;gap:16px}
   to{opacity:1;transform:none}
  }
  .app-preview.preview-wait:not(:focus-within){opacity:0}
- .preview-enter #preview-heading{animation:preview-unfold .88s cubic-bezier(.22,.75,.25,1) backwards}
- @keyframes preview-unfold{
-  from{clip-path:inset(0 50%);opacity:0;transform:scale(.92)}
-  65%{opacity:1}
-  to{clip-path:inset(0);opacity:1;transform:none}
+ .preview-enter #preview-heading span{
+  animation:preview-rise .52s cubic-bezier(.2,.78,.25,1) backwards;
+  animation-delay:calc(var(--i)*23ms)
+ }
+ @keyframes preview-rise{
+  from{opacity:0;transform:translateY(.42em) rotate(5deg)}
+  to{opacity:1;transform:none}
+ }
+ #preview-heading::before{
+  content:"";position:absolute;inset:-28% -5%;pointer-events:none;
+  background:radial-gradient(ellipse,#d5a3ff38,transparent 69%);
+  animation:preview-breathe 4.8s ease-in-out infinite alternate
+ }
+ @keyframes preview-breathe{
+  from{opacity:.32;transform:scale(.88)}
+  to{opacity:.95;transform:scale(1)}
  }
  .preview-enter .preview-copy{animation:show-item .6s .32s ease-out backwards}
  .preview-enter #playlist-preview{animation:playlist-in .85s .13s cubic-bezier(.2,.8,.2,1) backwards}
@@ -455,19 +466,22 @@ footer{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 }
 @media(forced-colors:active){.brand-name{color:LinkText}.brand-name::after{display:none}}
 .app-preview{width:min(100%,1024px);margin:0 auto clamp(48px,7vw,92px)}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 600;
+  font-display: fallback;
+  src: url(https://fonts.gstatic.com/l/font?kit=co3smX5slCNuHLi8bLeY9MK7whWMhyjYrGFEsdtdc62E6zd5LDfOj8E3CbHsAN-Z62M_barXkpk&skey=e666f2218a05acfc&v=v21) format('truetype');
+}
+
 #preview-heading{
- width:fit-content;max-width:100%;text-align:center;padding:.06em .12em;
- margin:0 auto clamp(18px,3vw,32px);letter-spacing:-.025em;
- font:italic 700 clamp(26px,8.4vw,60px)/1.22 'Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
- color:#eadcff
+ position:relative;width:fit-content;max-width:100%;text-align:center;padding:.06em .12em;
+ margin:0 auto clamp(18px,3vw,32px);
+ font:italic 600 clamp(24px,8.9vw,64px)/1.22 'Cormorant Garamond',Georgia,serif;
+ letter-spacing:-.015em;color:#eadcff
 }
-@supports (background-clip:text){
- #preview-heading{
-  background:linear-gradient(120deg,#c1bcff,#fff1fa 48%,#ffb9d9);
-  background-clip:text;color:transparent
- }
-}
-@media(forced-colors:active){#preview-heading{color:CanvasText}}
+#preview-heading span{display:inline-block;position:relative;text-shadow:0 0 .32em #e3acff36}
+@media(forced-colors:active){#preview-heading::before{display:none}}
 .preview-copy{
  text-align:center;text-wrap:balance;margin:clamp(20px,3vw,32px) auto 0;
  max-width:740px;font-size:clamp(14px,1.4vw,17px);line-height:1.65
@@ -800,6 +814,33 @@ function stagePlayer(){
 const beginPlayer=stagePlayer();
 
 // Wait for the opening sequence, the screenshot and its first visible frame.
+function stylePreviewHeading(){
+ const title=$('#preview-heading'), label=title.textContent;
+ title.setAttribute('aria-label',label);
+ const letters=Array.from(label,(char,i)=>{
+  const letter=document.createElement('span');
+  letter.setAttribute('aria-hidden','true');
+  letter.textContent=char===' '?'\u00a0':char;
+  letter.style.setProperty('--i',i);
+  const t=i/(label.length-1);
+  const edge=t<.5?'#bcb0ff':'#ffafd3';
+  letter.style.color='color-mix(in srgb,'+edge+' '+Math.abs(2*t-1)*100+'%,#fff6ff)';
+  return letter;
+ });
+ title.replaceChildren(...letters);
+ let wave;
+ function ripple(){
+  if(reduce.matches||!title.animate||wave?.playState==='running')return;
+  letters.forEach((letter,i)=>{
+   wave=letter.animate([{translate:'0 0'},{translate:'0 -.16em'},{translate:'0 0'}],
+    {duration:410,delay:i*32,easing:'ease-in-out'});
+  });
+ }
+ title.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')ripple()});
+ title.addEventListener('click',ripple);
+}
+stylePreviewHeading();
+
 function stagePreview(){
  if(reduce.matches||!('IntersectionObserver' in window))return;
  const wrapper=$('.app-preview'),button=$('#playlist-preview'),image=button.querySelector('img');
