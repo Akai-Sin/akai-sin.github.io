@@ -252,23 +252,18 @@ summary::before,summary::after{
  border-radius:2px;background:var(--accent)
 }
 summary::after{transform:rotate(90deg)}
-details[open] summary{color:var(--accent)}
-details[open] summary::after{transform:rotate(0)}
+details[open]:not(.closing) summary{color:var(--accent)}
+details[open]:not(.closing) summary::after{transform:rotate(0)}
 @keyframes show-item{from{opacity:0;transform:translateY(7px)}}
 @keyframes zoom-in{from{opacity:0;transform:scale(.975)}}
 @media(prefers-reduced-motion:no-preference){
  summary{transition:color .2s}
  summary::after{transition:transform .25s ease}
- details[open] p{animation:show-item .28s ease-out}
  dialog[open]{animation:zoom-in .24s ease-out}
- @supports (interpolate-size:allow-keywords) and selector(details::details-content){
-  details::details-content{
-   interpolate-size:allow-keywords;block-size:0;overflow:clip;opacity:0;
-   transition:block-size .32s cubic-bezier(.22,1,.36,1),opacity .2s,content-visibility .32s allow-discrete
-  }
-  details[open]::details-content{block-size:auto;opacity:1}
- }
 }
+.faq-answer{display:grid;grid-template-rows:1fr}
+.faq-answer p{min-height:0;overflow:hidden;margin:0}
+.faq-answer p::before{content:"";display:block;height:14px}
 details p{margin:14px 0 0;max-width:800px}
 #faq{max-width:850px;margin-inline:auto}
 #download{padding:48px;text-align:center;background:radial-gradient(ellipse at top,#342253,#11101b 78%)}
@@ -712,6 +707,44 @@ function blendPetal(flight,t,px,py,rotation,alpha,r){
  petal.style.transform=`translate(${left}px,${top}px) rotate(${angle}rad) scale(${sx},${sy})`;
  petal.style.opacity=smoothStep(u*7)*(.94*(1-settle)+alpha*settle)*(1-mix);
  return mix;
+}
+// Keep native details expanded until the answer has fully collapsed.
+if(Element.prototype.animate && CSS.supports('grid-template-rows','1fr')){
+ document.querySelectorAll('#faq details').forEach(item=>{
+  const summary=item.querySelector('summary'), text=item.querySelector('p');
+  const answer=document.createElement('div');
+  answer.className='faq-answer';
+  text.before(answer);
+  answer.append(text);
+  let motion;
+  summary.addEventListener('click',event=>{
+   if(reduce.matches || event.defaultPrevented)return;
+   event.preventDefault();
+   if(motion){
+    item.classList.toggle('closing');
+    motion.reverse();
+    return;
+   }
+   const closing=item.open;
+   item.open=true;
+   item.classList.toggle('closing',closing);
+   motion=answer.animate([
+    {gridTemplateRows:'0fr',opacity:0},
+    {gridTemplateRows:'1fr',opacity:1}
+   ],{duration:360,easing:'cubic-bezier(.33,0,.67,1)',fill:'both'});
+   if(closing){
+    motion.currentTime=360;
+    motion.reverse();
+   }
+   motion.onfinish=()=>{
+    if(motion.playState!=='finished')return;
+    item.open=!item.classList.contains('closing');
+    item.classList.remove('closing');
+    motion.cancel();
+    motion=null;
+   };
+  });
+ });
 }
 function observeSections(){
  if(!('IntersectionObserver' in window))return;
