@@ -364,8 +364,9 @@ nav .identity{display:flex;align-items:center;gap:16px}
   from{opacity:0;transform:var(--entry-motion,translateY(12px))}
   to{opacity:1;transform:none}
  }
- #playlist-preview.preview-wait:not(:focus){opacity:0}
- #playlist-preview.preview-enter{animation:playlist-in .85s cubic-bezier(.2,.8,.2,1)}
+ .app-preview.preview-wait:not(:focus-within){opacity:0}
+ .preview-enter .preview-copy{animation:show-item .54s ease-out backwards}
+ .preview-enter #playlist-preview{animation:playlist-in .85s .13s cubic-bezier(.2,.8,.2,1) backwards}
  @keyframes playlist-in{
   from{opacity:0;transform:translateY(clamp(22px,4vw,48px)) scale(.955)}
   to{opacity:1;transform:none}
@@ -452,8 +453,12 @@ footer{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
  @keyframes brand-light{0%{background-position:110% 0}42%,100%{background-position:-10% 0}}
 }
 @media(forced-colors:active){.brand-name{color:LinkText}.brand-name::after{display:none}}
+.app-preview{width:min(100%,1024px);margin:0 auto clamp(48px,7vw,92px)}
+.preview-copy{text-align:center;margin-bottom:clamp(20px,3vw,32px);text-wrap:balance}
+#preview-heading{font-size:clamp(32px,4vw,46px);margin:0 0 12px;letter-spacing:-.045em}
+.preview-copy p{margin:auto;max-width:660px;font-size:clamp(14px,1.4vw,17px);line-height:1.6}
 #playlist-preview{
- display:block;position:relative;width:min(100%,1024px);margin:0 auto clamp(48px,7vw,92px);
+ display:block;position:relative;width:100%;margin:0;
  padding:clamp(5px,1vw,10px);border-radius:clamp(14px,2vw,24px);
  background:linear-gradient(125deg,#292538,#12111b);border:1px solid #c6b8ff38;
  box-shadow:0 24px 72px #05031377,0 0 65px #8c66ef17;cursor:zoom-in
@@ -534,7 +539,13 @@ footer{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 </div>
 <div class="art" aria-hidden="true"><img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/assets/icon/icon.png" alt=""><b>✦</b><b>✦</b></div>
 </div>
+<section class="app-preview" aria-labelledby="preview-heading">
+<div class="preview-copy">
+<h2 id="preview-heading">MusicKioku</h2>
+<p data-vi="Trình phát nhạc trên máy tính cho YouTube Music và Spotify. Mở danh sách yêu thích, chọn bài và để AutoMix chuyển nhạc mượt mà.">A desktop player for YouTube Music and Spotify. Pick a song from your favorite playlist and let AutoMix blend it into the next.</p>
+</div>
 <button id="playlist-preview" aria-haspopup="dialog"><img width="1200" height="780" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/docs/screenshots/j-pop-playlist.png" alt="MusicKioku — J-Pop playlist" decoding="async" fetchpriority="high"></button>
+</section>
 <section id="player" class="panel">
 <div class="row"><span class="label" data-vi="Đang phát">Now playing</span><span id="count" class="queue-time"></span><button class="chip" id="pick" data-vi="＋ Thêm nhạc">＋ Add tracks</button></div>
 <input type="file" accept="audio/*,.lrc,.flac,.opus,.m4a" multiple hidden id="file">
@@ -738,26 +749,26 @@ const beginPlayer=stagePlayer();
 // Wait for the opening sequence, the screenshot and its first visible frame.
 function stagePreview(){
  if(reduce.matches||!('IntersectionObserver' in window))return;
- const button=$('#playlist-preview'),image=button.querySelector('img');
- button.classList.add('preview-wait');
+ const wrapper=$('.app-preview'),button=$('#playlist-preview'),image=button.querySelector('img');
+ wrapper.classList.add('preview-wait');
  const events=new AbortController();
  const options={once:true,signal:events.signal};
  const observer=new IntersectionObserver(([entry])=>{
   if(entry.intersectionRatio<.15)return;
   observer.disconnect();
-  button.classList.replace('preview-wait','preview-enter');
+  wrapper.classList.replace('preview-wait','preview-enter');
  },{threshold:.15});
  function finish(){
   observer.disconnect();
   events.abort();
-  button.classList.remove('preview-wait','preview-enter');
+  wrapper.classList.remove('preview-wait','preview-enter');
  }
  button.addEventListener('animationend',finish,options);
  button.addEventListener('focus',finish,options);
  reduce.addEventListener('change',finish,options);
  return async()=>{
   try{await image.decode()}catch{finish();return}
-  if(!events.signal.aborted)observer.observe(button);
+  if(!events.signal.aborted)observer.observe(wrapper);
  };
 }
 const beginPreview=stagePreview();
