@@ -361,8 +361,8 @@ nav .identity{display:flex;align-items:center;gap:16px}
  }
  .app-preview.preview-wait:not(:focus-within){opacity:0}
  .preview-enter #preview-heading span{
-  animation:preview-rise .52s cubic-bezier(.2,.78,.25,1) backwards;
-  animation-delay:calc(var(--i)*23ms)
+  animation:preview-rise .9s cubic-bezier(.26,.6,.32,1) backwards;
+  animation-delay:calc(var(--i)*55ms)
  }
  @keyframes preview-rise{
   from{opacity:0;transform:translateY(.42em) rotate(5deg)}
@@ -857,7 +857,7 @@ function stagePreview(){
   events.abort();
   wrapper.classList.remove('preview-wait','preview-enter');
  }
- button.addEventListener('animationend',finish,options);
+ $('#preview-heading span:last-child').addEventListener('animationend',finish,options);
  button.addEventListener('focus',finish,options);
  reduce.addEventListener('change',finish,options);
  return async()=>{
@@ -1987,33 +1987,47 @@ function openLegacyLink(){
 addEventListener('hashchange',openLegacyLink);
 openLegacyLink();
 
-// Some mobile browsers switch desktop mode without navigating.
-if(navigator.maxTouchPoints>0){
+// Give native desktop-site navigation time to finish before falling back to a reload.
+{
  const mobileAgent=()=>/Mobile|iPhone|iPod/i.test(navigator.userAgent);
- const initialAgent=mobileAgent();
- const screenKey=()=>[screen.width,screen.height,screen.orientation?.angle].join('/');
- const desktopLayout=()=>screen.width>0 && screen.width<768 &&
-  innerWidth>=900 && innerWidth>screen.width*1.4;
- let baseline, timer, reloading=false;
+ const touch=()=>navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches;
+ const snapshot=()=>({
+  mobile:mobileAgent(), hints:navigator.userAgentData?.mobile,
+  width:document.documentElement.clientWidth, portrait:innerHeight>innerWidth,
+  angle:screen.orientation?.angle, phone:touch()||mobileAgent()
+ });
+ let base, timer, reloading=false, sawSwitch=false;
+ function changed(now){
+  if(base.mobile!==now.mobile||base.hints!==now.hints)return true;
+  if(base.angle!==now.angle||base.portrait!==now.portrait)return false;
+  const small=Math.min(base.width,now.width),large=Math.max(base.width,now.width);
+  // Chrome can override screen.width along with the layout viewport.
+  return (base.phone||now.phone) && small>0 && small<=700 &&
+   large>=900 && large/small>=1.45;
+ }
  function checkSiteMode(){
   clearTimeout(timer);
+  if(!base||document.hidden||reloading)return;
+  // Keep a brief switch even if Chrome restores the previous width before settling.
+  sawSwitch ||= changed(snapshot());
   timer=setTimeout(()=>{
-   if(reloading||document.hidden)return;
-   const key=screenKey(), desktop=desktopLayout();
-   if(mobileAgent()!==initialAgent ||
-      (baseline?.key===key && baseline.desktop!==desktop)){
+   if(document.hidden||reloading)return;
+   const now=snapshot();
+   if(changed(now)||(sawSwitch&&base.angle===now.angle&&base.portrait===now.portrait)){
     reloading=true;
     location.reload();
-    return;
-   }
-   baseline={key,desktop};
-  },350);
+   }else base=now;
+   sawSwitch=false;
+  },1100);
  }
- addEventListener('pageshow',()=>{
-  baseline??={key:screenKey(),desktop:desktopLayout()};
-  checkSiteMode();
+ addEventListener('pageshow',event=>{
+  reloading=false;
+  sawSwitch=false;
+  if(!event.persisted||!base)base=snapshot();
+  else checkSiteMode();
  });
  addEventListener('resize',checkSiteMode);
+ window.visualViewport?.addEventListener('resize',checkSiteMode);
  addEventListener('focus',checkSiteMode);
  document.addEventListener('visibilitychange',checkSiteMode);
  addEventListener('pagehide',()=>clearTimeout(timer));
