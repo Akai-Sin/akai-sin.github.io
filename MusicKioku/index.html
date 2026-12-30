@@ -364,6 +364,12 @@ nav .identity{display:flex;align-items:center;gap:16px}
   from{opacity:0;transform:var(--entry-motion,translateY(12px))}
   to{opacity:1;transform:none}
  }
+ #playlist-preview.preview-wait:not(:focus){opacity:0}
+ #playlist-preview.preview-enter{animation:playlist-in .85s cubic-bezier(.2,.8,.2,1)}
+ @keyframes playlist-in{
+  from{opacity:0;transform:translateY(clamp(22px,4vw,48px)) scale(.955)}
+  to{opacity:1;transform:none}
+ }
  .reveal{
   transition:opacity .5s ease-out,transform .65s cubic-bezier(.22,1,.36,1);
   transition-delay:var(--delay,0ms)
@@ -686,7 +692,7 @@ function observeSections(){
   }
  },{rootMargin:'56px 0px'});
  document.querySelectorAll('#faq details').forEach((el,i)=>el.style.setProperty('--delay',i*40+'ms'));
- document.querySelectorAll('#playlist-preview,.gallery-heading,#faq h2,#faq details,#download,footer').forEach(el=>{
+ document.querySelectorAll('.gallery-heading,#faq h2,#faq details,#download,footer').forEach(el=>{
   el.classList.add('reveal');
   observer.observe(el);
  });
@@ -729,6 +735,33 @@ function stagePlayer(){
 }
 const beginPlayer=stagePlayer();
 
+// Wait for the opening sequence, the screenshot and its first visible frame.
+function stagePreview(){
+ if(reduce.matches||!('IntersectionObserver' in window))return;
+ const button=$('#playlist-preview'),image=button.querySelector('img');
+ button.classList.add('preview-wait');
+ const events=new AbortController();
+ const options={once:true,signal:events.signal};
+ const observer=new IntersectionObserver(([entry])=>{
+  if(entry.intersectionRatio<.15)return;
+  observer.disconnect();
+  button.classList.replace('preview-wait','preview-enter');
+ },{threshold:.15});
+ function finish(){
+  observer.disconnect();
+  events.abort();
+  button.classList.remove('preview-wait','preview-enter');
+ }
+ button.addEventListener('animationend',finish,options);
+ button.addEventListener('focus',finish,options);
+ reduce.addEventListener('change',finish,options);
+ return async()=>{
+  try{await image.decode()}catch{finish();return}
+  if(!events.signal.aborted)observer.observe(button);
+ };
+}
+const beginPreview=stagePreview();
+
 
 // Cache the original soft-edged shapes instead of blurring every particle on every frame.
 const sheet=document.createElement('canvas');
@@ -754,6 +787,7 @@ const initialHash=location.hash;
 function startIntro(){
  if(reduce.matches||(initialHash&&initialHash!=='#top')){
   bloom.remove();
+  beginPreview?.();
   beginPlayer?.();
   return;
  }
@@ -763,6 +797,7 @@ function startIntro(){
  function revealPlayer(){
   if(started)return;
   started=true;
+  beginPreview?.();
   beginPlayer?.();
  }
  $('.hero .modes').addEventListener('animationstart',revealPlayer,{once:true,signal:events.signal});
