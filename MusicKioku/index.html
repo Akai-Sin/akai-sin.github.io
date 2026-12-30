@@ -359,7 +359,7 @@ nav .identity{display:flex;align-items:center;gap:16px}
   from{opacity:0;transform:var(--entry-motion,translateY(12px))}
   to{opacity:1;transform:none}
  }
- .app-preview.preview-wait:not(:focus-within){opacity:0}
+ .preview-body.preview-wait:not(:focus-within){opacity:0}
  .preview-enter #preview-heading{
   animation:preview-focus 1.7s cubic-bezier(.33,1,.67,1) backwards
  }
@@ -475,6 +475,33 @@ footer{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
  @keyframes brand-light{0%{background-position:110% 0}42%,100%{background-position:-10% 0}}
 }
 @media(forced-colors:active){.brand-name{color:LinkText}.brand-name::after{display:none}}
+.kioku-chan{
+ position:relative;width:clamp(170px,48vw,278px);aspect-ratio:1;
+ margin:0 auto clamp(10px,1.6vw,20px);pointer-events:none;isolation:isolate
+}
+.kioku-chan .portrait{
+ filter:drop-shadow(0 0 3px #fce1ffad) drop-shadow(-5px 0 12px #9a76ff99) drop-shadow(6px 0 14px #ff91cb59)
+}
+.kioku-chan img{
+ display:block;width:100%;height:auto;
+ mask-image:linear-gradient(black 80%,transparent);
+ -webkit-mask-image:linear-gradient(black 80%,transparent)
+}
+.kioku-chan::before{
+ content:"";position:absolute;inset:-14%;z-index:-1;
+ background:radial-gradient(ellipse closest-side at 43% 48%,#987aff66,transparent),
+ radial-gradient(ellipse closest-side at 60% 50%,#ff9ccc55,transparent)
+}
+@media(prefers-reduced-motion:no-preference){
+ .kioku-chan::before{animation:preview-breathe 4.8s ease-in-out infinite alternate}
+ .kioku-chan.awaiting{opacity:0}
+ .kioku-chan.arriving{animation:kioku-arrive 1.25s cubic-bezier(.2,.72,.25,1) backwards}
+ @keyframes kioku-arrive{
+  from{opacity:0;transform:translateY(24px) scale(.92)}
+  72%{opacity:1}
+  to{opacity:1;transform:none}
+ }
+}
 .app-preview{width:min(100%,1024px);margin:0 auto clamp(48px,7vw,92px)}
 @font-face {
   font-family: 'Cormorant Garamond';
@@ -579,9 +606,12 @@ footer{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 <div class="art" aria-hidden="true"><img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/assets/icon/icon.png" alt=""><b>✦</b><b>✦</b></div>
 </div>
 <section class="app-preview" aria-labelledby="preview-heading">
+<div class="kioku-chan"><div class="portrait"><img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/docs/images/kioku-chan.png" alt="Kioku-chan" width="1254" height="1254" decoding="async"></div></div>
+<div class="preview-body">
 <h2 id="preview-heading">MusicKioku Preview</h2>
 <button id="playlist-preview" aria-haspopup="dialog"><img width="1200" height="780" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/docs/screenshots/j-pop-playlist.png" alt="MusicKioku — J-Pop playlist" decoding="async" fetchpriority="high"></button>
 <p class="preview-copy" data-vi="Nghe lại những bài hát yêu thích ở chất lượng lossless. Cài tiện ích mở rộng hỗ trợ FLAC và kết nối với nguồn nhạc tương thích để nghe trọn từng chi tiết của bản thu.">Rediscover your favorite tracks in lossless quality. Install a FLAC extension and connect a compatible music source to hear every detail of the recording.</p>
+</div>
 </section>
 <section id="player" class="panel">
 <div class="row"><span class="label" data-vi="Đang phát">Now playing</span><span id="count" class="queue-time"></span><button class="chip" id="pick" data-vi="＋ Thêm nhạc">＋ Add tracks</button></div>
@@ -859,9 +889,36 @@ function stylePreviewHeading(){
 }
 stylePreviewHeading();
 
+function stageCharacter(){
+ const figure=$('.kioku-chan'), portrait=figure.querySelector('img');
+ const animate=!reduce.matches && 'IntersectionObserver' in window;
+ if(animate)figure.classList.add('awaiting');
+ const ready=portrait.decode().catch(()=>{
+  if(!portrait.naturalWidth)figure.hidden=true;
+ });
+ return async()=>{
+  await ready;
+  if(!animate||figure.hidden)return;
+  const observer=new IntersectionObserver(([entry])=>{
+   if(entry.intersectionRatio<.12)return;
+   finish();
+   if(!reduce.matches)figure.classList.add('arriving');
+  },{threshold:.12});
+  function finish(){
+   observer.disconnect();
+   figure.classList.remove('awaiting');
+   reduce.removeEventListener('change',finish);
+  }
+  if(reduce.matches)return finish();
+  reduce.addEventListener('change',finish);
+  observer.observe(figure);
+ };
+}
+const beginCharacter=stageCharacter();
+
 function stagePreview(){
  if(reduce.matches||!('IntersectionObserver' in window))return;
- const wrapper=$('.app-preview'),button=$('#playlist-preview'),image=button.querySelector('img');
+ const wrapper=$('.preview-body'),button=$('#playlist-preview'),image=button.querySelector('img');
  wrapper.classList.add('preview-wait');
  const events=new AbortController();
  const options={once:true,signal:events.signal};
@@ -912,6 +969,7 @@ const initialHash=location.hash;
 function startIntro(){
  if(reduce.matches||(initialHash&&initialHash!=='#top')){
   bloom.remove();
+  beginCharacter();
   beginPreview?.();
   beginPlayer?.();
   return;
@@ -922,6 +980,7 @@ function startIntro(){
  function revealPlayer(){
   if(started)return;
   started=true;
+  beginCharacter();
   beginPreview?.();
   beginPlayer?.();
  }
