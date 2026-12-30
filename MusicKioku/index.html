@@ -361,18 +361,18 @@ nav .identity{display:flex;align-items:center;gap:16px}
  }
  .app-preview.preview-wait:not(:focus-within){opacity:0}
  .preview-enter #preview-heading{
-  animation:preview-focus 2.15s cubic-bezier(.33,1,.67,1) backwards
+  animation:preview-focus 2s cubic-bezier(.33,1,.67,1) backwards
  }
  @keyframes preview-focus{
   from{filter:blur(.17em);transform:scale(1.19)}
   to{filter:blur(0);transform:none}
  }
- .preview-enter #preview-heading span{animation:preview-appear 1.65s ease-in-out backwards}
+ .preview-enter #preview-heading span{animation:preview-appear 1.53s ease-in-out backwards}
  @keyframes preview-appear{from{opacity:0}to{opacity:1}}
  .preview-enter .preview-spark{
   position:absolute;width:.13em;height:.18em;pointer-events:none;
   background:#fff4fa;clip-path:polygon(50% 0,62% 39%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 39%);
-  animation:preview-twinkle .87s ease-in-out var(--delay) both
+  animation:preview-twinkle .81s ease-in-out var(--delay) both
  }
  @keyframes preview-twinkle{
   0%,100%{opacity:0;transform:scale(.12)}
@@ -843,7 +843,7 @@ function stylePreviewHeading(){
   spark.setAttribute('aria-hidden','true');
   spark.style.left=(49+45*Math.cos(7*i))+'%';
   spark.style.top=(42+49*Math.sin(7*i))+'%';
-  spark.style.setProperty('--delay',(1000+i*50)+'ms');
+  spark.style.setProperty('--delay',(930+i*46)+'ms');
   title.append(spark);
  }
  let wave;
