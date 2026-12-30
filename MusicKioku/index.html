@@ -423,6 +423,44 @@ footer{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 }
 #miniReturn{display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;color:#bfbdc8;background:#ffffff03}
 #miniReturn:hover{border-color:#ffffff55;color:white}
+.brand-name{
+ position:relative;display:inline-block;
+ background:linear-gradient(105deg,#a9aeff 0%,#caadff 44%,#ffbcd9 92%);
+ background-clip:text;-webkit-background-clip:text;color:transparent
+}
+@media(prefers-reduced-motion:no-preference){
+ .brand-name::after{
+  content:attr(data-name);position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 42%,#fff9 48%,#fff 50%,transparent 58%) 110% 0/270% 100% no-repeat;
+  background-clip:text;-webkit-background-clip:text;animation:brand-light 6s 1s ease-in-out infinite
+ }
+ @keyframes brand-light{0%{background-position:110% 0}42%,100%{background-position:-10% 0}}
+}
+@media(forced-colors:active){.brand-name{color:LinkText}.brand-name::after{display:none}}
+#playlist-preview{
+ display:block;position:relative;width:min(100%,1024px);margin:0 auto clamp(48px,7vw,92px);
+ padding:clamp(5px,1vw,10px);border-radius:clamp(14px,2vw,24px);
+ background:linear-gradient(125deg,#292538,#12111b);border:1px solid #c6b8ff38;
+ box-shadow:0 24px 72px #05031377,0 0 65px #8c66ef17;cursor:zoom-in
+}
+#playlist-preview img{display:block;width:100%;height:auto;aspect-ratio:1200/780;border-radius:clamp(9px,1.4vw,16px)}
+#playlist-preview:hover{border-color:#c8b6ff88}
+#playlist-preview:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+@media(max-width:760px){
+ #player .deck{row-gap:0}
+ .pane-shell{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .36s cubic-bezier(.22,1,.36,1),opacity .22s}
+ .pane-shell:not([inert]){grid-template-rows:1fr;opacity:1}
+ .pane-body{min-height:0;overflow:hidden}
+ .pane-inner{padding-top:20px}
+ #player .viewtabs{scroll-margin-top:8px}
+ #player .viewtabs button{min-height:42px}
+ #player .viewtabs button::after{
+  content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+  transform:translateY(-2px) rotate(45deg);transition:transform .24s
+ }
+ #player .viewtabs [aria-expanded=true]::after{transform:translateY(1px) rotate(225deg)}
+ #notice:not(:empty){margin-top:14px}
+}
 </style>
 <body id="top">
 <div id="bloom" aria-hidden="true">
@@ -465,7 +503,7 @@ footer{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 <header><nav>
 <div class="identity">
 <button id="language" type="button" lang="vi" data-short="VI" aria-label="Tiếng Việt" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><span>Tiếng Việt</span></button>
-<a class="brand" href="#top"><img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/assets/icon/icon.png" alt="">MusicKioku</a></div>
+<a class="brand" href="#top" aria-label="MusicKioku"><img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/assets/icon/icon.png" alt=""><span class="brand-name" data-name="MusicKioku">MusicKioku</span></a></div>
 <div class="group"><a href="#player" data-vi="Nghe thử">Try the player</a><a href="#screens" data-vi="Giao diện">Showcase</a><a href="#faq">FAQ</a><a href="https://github.com/Akai-Sin/MusicKioku">GitHub ↗︎</a></div>
 <div class="nav-actions"><button id="quickPlay" aria-label="Play"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3 21 12 6 21Z"/></svg></button>
 <a class="primary" href="#download"><span class="btn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg> <span data-vi="Tải về">Download</span></span></a>
@@ -481,6 +519,7 @@ footer{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 </div>
 <div class="art" aria-hidden="true"><img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/assets/icon/icon.png" alt=""><b>✦</b><b>✦</b></div>
 </div>
+<button id="playlist-preview" aria-haspopup="dialog"><img width="1200" height="780" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/docs/screenshots/j-pop-playlist.png" alt="MusicKioku — J-Pop playlist" decoding="async" fetchpriority="high"></button>
 <section id="player" class="panel">
 <div class="row"><span class="label" data-vi="Đang phát">Now playing</span><span id="count" class="queue-time"></span><button class="chip" id="pick" data-vi="＋ Thêm nhạc">＋ Add tracks</button></div>
 <input type="file" accept="audio/*,.lrc,.flac,.opus,.m4a" multiple hidden id="file">
@@ -512,6 +551,7 @@ footer{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 </div>
 </div>
 <div>
+<div class="pane-shell"><div class="pane-body"><div class="pane-inner">
 <div id="queuePane" hidden><div id="queue"></div>
 <button id="clearLocal" class="chip" hidden data-vi="Bỏ nhạc trên máy khỏi hàng đợi">Clear local tracks</button>
 </div>
@@ -525,6 +565,7 @@ footer{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 <div id="lines" hidden></div>
 <button class="chip" id="resumeLines" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7 4-4 4 4M5 12h14m-11 5 4 4 4-4"/></svg><span data-vi="Tiếp tục tự cuộn">Resume Auto Scroll</span></button>
 </div>
+</div></div></div>
 <div id="notice" role="status"></div>
 </div>
 </div>
@@ -636,7 +677,7 @@ function observeSections(){
   }
  },{rootMargin:'56px 0px'});
  document.querySelectorAll('#faq details').forEach((el,i)=>el.style.setProperty('--delay',i*40+'ms'));
- document.querySelectorAll('.gallery-heading,#faq h2,#faq details,#download,footer').forEach(el=>{
+ document.querySelectorAll('#playlist-preview,.gallery-heading,#faq h2,#faq details,#download,footer').forEach(el=>{
   el.classList.add('reveal');
   observer.observe(el);
  });
@@ -647,6 +688,7 @@ function stagePlayer(){
  if(reduce.matches||!('IntersectionObserver' in window))return;
  const root=$('#player');
  const groups=[root,...root.querySelectorAll('.cover-frame,#track,#artist,#format,#visual,.seek-wrap,.time,.transport,.tools,.viewtabs,.deck>div:last-child')];
+ if(matchMedia('(max-width:760px)').matches)groups.pop(); // The collapsible pane animates on demand.
  const events=new AbortController();
  const options={signal:events.signal};
  const observer=new IntersectionObserver(entries=>{
@@ -1452,7 +1494,7 @@ function renderUnits(el,line,end){
 let singing=-1,lyricEnd=0,staggerDone=false;
 function syncLines(position,instant=false){
  const lines=tracks[index].lines;
- if(!lines?.length||$('#lyricsPane').hidden)return;
+ if(!lines?.length||paneShell.inert||$('#lyricsPane').hidden)return;
  const time=position+(lines[0].end!=null ? .035 : lines[0].words.length ? .15 : .115);
  let lo=0,hi=lines.length;
  while(lo<hi){
@@ -1556,12 +1598,38 @@ function lyrics(){
  }));
  syncLines(player.currentTime,true);
 }
-function view(words){
- $('#words').setAttribute('aria-pressed',words);$('#up').setAttribute('aria-pressed',!words);
- $('#lyricsPane').hidden=!words;$('#queuePane').hidden=words;
- if(words)lyrics();else{cancelAnimationFrame(scrollFrame);clearTimeout(resumeTimer)}
+const phoneView=matchMedia('(max-width:760px)'),paneShell=$('.pane-shell');
+let desktopWords=true;
+function view(words,fromButton=false){
+ const phone=phoneView.matches;
+ const collapse=phone&&fromButton&&!paneShell.inert&&pressed(words?'#words':'#up');
+ const closed=words===null||collapse;
+ if(!phone)desktopWords=words;
+ if(!closed){
+  $('#lyricsPane').hidden=!words;
+  $('#queuePane').hidden=words;
+ }
+ paneShell.inert=closed;
+ for(const [id,active] of [['#words',words],['#up',!words]]){
+  const button=$(id);
+  button.setAttribute('aria-pressed',!closed&&active);
+  if(phone)button.setAttribute('aria-expanded',!closed&&active);
+  else button.removeAttribute('aria-expanded');
+ }
+ if(!closed&&words)lyrics();
+ else{cancelAnimationFrame(scrollFrame);clearTimeout(resumeTimer)}
+ if(phone&&!closed&&fromButton){
+  const tabs=$('.viewtabs');
+  if(tabs.getBoundingClientRect().bottom+$('.pane-inner').offsetHeight>innerHeight-12){
+   tabs.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
+  }
+ }
 }
-$('#up').onclick=()=>view(false);$('#words').onclick=()=>view(true);
+$('#up').onclick=()=>view(false,true);
+$('#words').onclick=()=>view(true,true);
+phoneView.addEventListener('change',()=>view(phoneView.matches?null:desktopWords));
+paneShell.inert=phoneView.matches;
+if(phoneView.matches)view(null);
 async function loadLyrics(f){
  const item=tracks[index];
  if(!f)return;
@@ -1613,14 +1681,17 @@ controls();queue();spectrum();lyrics();progress();
 addEventListener("resize",()=>followLine(true));
 const gallery=$('.gallery'),dialog=$('dialog'),zoom=$('.zoom-area'),zoomPic=$('#zoom-title');
 const shots=[
+ ['j-pop-playlist','Playlist','Danh sách phát','Browse tracks in a J-Pop playlist.','Duyệt các bài hát trong danh sách nhạc J-Pop.'],
  ['jane-doe','Lyrics','Lời bài hát','Follow the words as the song plays.','Theo dõi từng chữ theo nhịp bài hát.'],
  ['youtube-music-home','Home','Trang chủ','Browse mixes and recommendations on YouTube Music.','Khám phá nhạc và các bản phối trên YouTube Music.'],
  ['queue-mix-modes','AutoMix','AutoMix','Choose how songs blend into one another.','Chọn cách chuyển tiếp giữa các bài hát.'],
  ['sound-bit-perfect','Bit-Perfect','Bit-Perfect','Set up audio output for bit-perfect playback.','Thiết lập đầu ra âm thanh cho chế độ Bit-Perfect.'],
  ['song-info-stream','Song info','Thông tin bài hát','Check the stream format, bitrate and sample rate.','Xem định dạng, tốc độ bit và tần số lấy mẫu.'],
- ['j-pop-playlist','Playlist','Danh sách phát','Browse tracks in a J-Pop playlist.','Duyệt các bài hát trong danh sách nhạc J-Pop.'],
  ['extension-store-pair','Extensions','Tiện ích','Find and manage playback extensions.','Tìm và quản lý tiện ích phát nhạc.']
 ];
+const featured=$('#playlist-preview');
+const shotImages=[featured.querySelector('img')];
+featured.onclick=()=>showShot(0);
 let shotIndex=0;
 function updateShotLabel(){
  const [,title,vi,caption,viCaption]=shots[shotIndex];
@@ -1628,13 +1699,14 @@ function updateShotLabel(){
  $('#shot-count').textContent=(shotIndex+1)+' / '+shots.length;
  $('#shot-caption').textContent=tr(caption,viCaption);
  zoomPic.alt=tr(title,vi);
+ label('#playlist-preview','Enlarge playlist preview','Phóng to ảnh danh sách phát');
  label('#shot-close','Close','Đóng');
  label('#shot-prev','Previous screenshot','Ảnh trước');
  label('#shot-next','Next screenshot','Ảnh tiếp theo');
 }
 function showShot(n){
  shotIndex=(n+shots.length)%shots.length;
- const image=gallery.children[shotIndex].querySelector('img');
+ const image=shotImages[shotIndex];
  zoom.classList.remove('expanded');
  zoomPic.setAttribute('aria-pressed','false');
  zoom.scrollTo(0,0);
@@ -1645,6 +1717,7 @@ function showShot(n){
  if(!dialog.open)dialog.showModal();
 }
 for(const [i,[file,title,vi,caption,viCaption]] of shots.entries()){
+ if(i===0)continue;
  const card=document.createElement('button');
  card.className='shot';
  card.setAttribute('aria-haspopup','dialog');
@@ -1656,6 +1729,7 @@ for(const [i,[file,title,vi,caption,viCaption]] of shots.entries()){
  name.textContent=title;name.dataset.vi=vi;
  info.textContent=caption;info.dataset.vi=viCaption;
  card.onclick=()=>showShot(i);
+ shotImages.push(image);
  gallery.append(card);
 }
 if('IntersectionObserver' in window){
@@ -1668,7 +1742,7 @@ if('IntersectionObserver' in window){
 updateShotLabel();
 zoomPic.onerror=()=>{zoomPic.hidden=true;$('#shot-error').hidden=false};
 zoomPic.onload=()=>{
- const thumb=gallery.children[shotIndex].querySelector('img');
+ const thumb=shotImages[shotIndex];
  if(thumb.complete&&!thumb.naturalWidth)thumb.src=zoomPic.src;
  if(!reduce.matches&&zoomPic.animate)zoomPic.animate([{opacity:.5},{opacity:1}],{duration:180});
 };
