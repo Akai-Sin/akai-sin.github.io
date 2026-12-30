@@ -365,9 +365,12 @@ nav .identity{display:flex;align-items:center;gap:16px}
   to{opacity:1;transform:none}
  }
  .app-preview.preview-wait:not(:focus-within){opacity:0}
- .preview-enter #preview-heading{animation:show-item .54s ease-out backwards}
- .preview-enter #preview-heading span{animation:preview-shine .78s .15s ease-in-out backwards}
- @keyframes preview-shine{from{background-position:100% 0}to{background-position:0 0}}
+ .preview-enter #preview-heading{animation:preview-unfold .88s cubic-bezier(.22,.75,.25,1) backwards}
+ @keyframes preview-unfold{
+  from{clip-path:inset(0 50%);opacity:0;transform:scale(.92)}
+  65%{opacity:1}
+  to{clip-path:inset(0);opacity:1;transform:none}
+ }
  .preview-enter .preview-copy{animation:show-item .6s .32s ease-out backwards}
  .preview-enter #playlist-preview{animation:playlist-in .85s .13s cubic-bezier(.2,.8,.2,1) backwards}
  @keyframes playlist-in{
@@ -458,20 +461,18 @@ footer{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 @media(forced-colors:active){.brand-name{color:LinkText}.brand-name::after{display:none}}
 .app-preview{width:min(100%,1024px);margin:0 auto clamp(48px,7vw,92px)}
 #preview-heading{
- text-align:center;font:750 clamp(25px,7.3vw,56px)/1.2 system-ui,sans-serif;
- margin:0 0 clamp(18px,3vw,32px);letter-spacing:-.05em
-}
-#preview-heading span{
- display:inline-block;padding:0 .1em .06em 0;color:#efbfff;
- font:italic 500 1.05em/1.2 Georgia,'Times New Roman',serif;letter-spacing:-.045em
+ width:fit-content;max-width:100%;text-align:center;padding:.06em .12em;
+ margin:0 auto clamp(18px,3vw,32px);letter-spacing:-.025em;
+ font:italic 700 clamp(26px,8.4vw,60px)/1.22 'Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+ color:#eadcff
 }
 @supports (background-clip:text){
- #preview-heading span{
-  background:linear-gradient(110deg,#afb5ff,#ffbddd 32%,#fff 50%,#afb5ff 68%,#ffbddd) 0 0/300% 100%;
+ #preview-heading{
+  background:linear-gradient(120deg,#c1bcff,#fff1fa 48%,#ffb9d9);
   background-clip:text;color:transparent
  }
 }
-@media(forced-colors:active){#preview-heading span{color:CanvasText}}
+@media(forced-colors:active){#preview-heading{color:CanvasText}}
 .preview-copy{
  text-align:center;text-wrap:balance;margin:clamp(20px,3vw,32px) auto 0;
  max-width:740px;font-size:clamp(14px,1.4vw,17px);line-height:1.65
@@ -559,7 +560,7 @@ footer{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 <div class="art" aria-hidden="true"><img src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/assets/icon/icon.png" alt=""><b>✦</b><b>✦</b></div>
 </div>
 <section class="app-preview" aria-labelledby="preview-heading">
-<h2 id="preview-heading">MusicKioku <span>Preview</span></h2>
+<h2 id="preview-heading">MusicKioku Preview</h2>
 <button id="playlist-preview" aria-haspopup="dialog"><img width="1200" height="780" src="https://raw.githubusercontent.com/Akai-Sin/MusicKioku/main/docs/screenshots/j-pop-playlist.png" alt="MusicKioku — J-Pop playlist" decoding="async" fetchpriority="high"></button>
 <p class="preview-copy" data-vi="Nghe lại những bài hát yêu thích ở chất lượng lossless. Cài tiện ích mở rộng hỗ trợ FLAC và kết nối với nguồn nhạc tương thích để nghe trọn từng chi tiết của bản thu.">Rediscover your favorite tracks in lossless quality. Install a FLAC extension and connect a compatible music source to hear every detail of the recording.</p>
 </section>
