@@ -12,7 +12,7 @@
 :root{color-scheme:dark;--bg:#0F172A;--surface:#1E293BD1;--selected:#0F172AA6;--border:#334155;--primary:#818CF8;--secondary:#A78BFA;--text:#E2E8F0;--muted:#94A3B8;--gradient:linear-gradient(135deg,#6366F1,#A78BFA);--soft:rgba(129,140,248,.11);--shadow:0 16px 56px rgba(2,6,23,.22)}
 :root[data-theme=light]{color-scheme:light;--bg:#F4F5FD;--surface:#FFFFFFBF;--selected:#F4F5FDA6;--border:#DCE0EE;--primary:#5147BE;--secondary:#7652B2;--text:#263047;--muted:#56647A;--soft:rgba(99,102,241,.09);--shadow:0 16px 50px rgba(51,65,85,.08)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.6;isolation:isolate}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible{outline:2px solid var(--primary);outline-offset:4px}h1,h2,h3,p{margin:0}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}.defs{position:absolute;width:0;height:0;overflow:hidden}.ambient{position:fixed;z-index:-1;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% -12%,rgba(99,102,241,.17),transparent 53%),radial-gradient(ellipse at 95% 90%,rgba(167,139,250,.07),transparent 40%)}/* Sakura: continuously emitted pale pink petals with responsive density. */
-.sakura{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;user-select:none}
+.sakura{position:fixed;top:0;left:0;width:100%;height:100%;height:100lvh;z-index:0;pointer-events:none;user-select:none}
 .container{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.sakura{display:none}}
 .container{width:min(760px,calc(100% - 36px));margin:auto}.profile{text-align:center;position:relative;padding:54px 0 0}.theme{position:absolute;top:22px;right:0;width:39px;height:39px;border:1px solid var(--border);background:var(--surface);color:var(--muted);display:grid;place-items:center;border-radius:12px}.theme:hover{color:var(--primary)}.theme .sun{display:none}[data-theme=light] .theme .sun{display:block}[data-theme=light] .theme .moon{display:none}.avatar-ring{width:128px;height:128px;margin:0 auto 17px;border-radius:50%;padding:3px;background:var(--gradient);box-shadow:0 0 38px rgba(129,140,248,.18);position:relative}.avatar-ring:before{content:"";position:absolute;inset:-8px;border:1px solid rgba(129,140,248,.22);border-radius:50%}.avatar-in{width:100%;height:100%;padding:5px;background:var(--bg);border-radius:50%}.avatar{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}h1{font-size:32px;font-weight:650;letter-spacing:-.045em;line-height:1.2}.profession{color:var(--muted);font-size:13px;margin-top:6px}.motto{font-size:13px;color:var(--primary);margin-top:12px}.socials{display:flex;justify-content:center;gap:9px;margin:20px auto 0;flex-wrap:wrap}.social{width:41px;height:41px;display:grid;place-items:center;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--muted);transition:transform .2s,border-color .2s,color .2s}.social:hover{transform:translateY(-3px);border-color:var(--primary);color:var(--primary)}.social[aria-disabled=true]{opacity:.52;cursor:default}.social[aria-disabled=true]:hover{transform:none;border-color:var(--border);color:var(--muted)}.facts{max-width:480px;margin:27px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.fact{padding:0 9px;min-width:0}.fact+.fact{border-left:1px solid var(--border)}.fact strong{display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere}.fact span{font-size:11px;color:var(--muted);display:block;margin-top:3px}.github-button{display:inline-flex;align-items:center;gap:9px;margin:24px 0 0;padding:11px 21px;border-radius:11px;background:linear-gradient(135deg,#6366F1D1,#A78BFAD1);color:#10152D;font-weight:650;box-shadow:0 7px 24px rgba(99,102,241,.2);transition:transform .2s}.github-button:hover{transform:translateY(-2px)}.github-button svg{width:18px;height:18px}
@@ -258,7 +258,8 @@
     const reduced=matchMedia('(prefers-reduced-motion:reduce)');
     const tile=40,capacity=110,spriteScale=3;
     const petals=Array.from({length:capacity},(_,i)=>({
-      x:Math.random(),y:Math.random(),r:Math.random()*1.6+.5,
+      x:Math.random(),phase:Math.random()*50,r:i===0?1.8:Math.random()*1.6+.5,
+      y:-12,delay:null,
       sx:i%16*tile,sy:Math.floor(i/16)*tile
     }));
     // Cache the glow once per theme, outside the animation loop.
@@ -292,18 +293,30 @@
      ctx.imageSmoothingEnabled=true;
      ctx.imageSmoothingQuality='medium';
     }
-    let frame,last=0,t=0;
+    let frame,last=0,t=0,needsSize=true;
     function draw(now){
-      if(last)t+=(now-last)/1000;
+      const dt=last?Math.min((now-last)/1000,.08):0;
+      t+=dt;
       last=now;
+      if(needsSize){resizeSurface();needsSize=false;}
       const w=skyWidth,h=skyHeight;
       const count=Math.min(capacity,Math.ceil(w/12));
       const sheet=document.documentElement.dataset.theme==='light'?light:dark;
       ctx.clearRect(0,0,w,h);
       for(let i=0;i<count;i++){
-        const {x,y,r,sx,sy}=petals[i];
+        const petal=petals[i];
+        const {x,phase,r,sx,sy}=petal;
+        // Stagger first appearances without pre-filling the viewport.
+        if(petal.delay===null){
+          petal.delay=i===0?0:(i+Math.random()*.8)*Math.min(.65,20/count);
+        }
+        if(t<petal.delay)continue;
+        // A change in browser chrome must not reposition petals already in flight.
+        petal.y+=dt*r*16;
+        if(petal.y>h+16)petal.y=-16;
+        if(petal.y<-r*1.4-8)continue;
         ctx.save();
-        ctx.translate(x*w+Math.sin(t*.4+y*50)*20,(y*h+t*r*16)%(h+20)-10);
+        ctx.translate(x*w+Math.sin(t*.4+phase)*20,petal.y);
         ctx.rotate(t*r+x*6);
         ctx.globalAlpha=.52+.32*Math.sin(x*50+t);
         ctx.drawImage(sheet,sx*spriteScale,sy*spriteScale,tile*spriteScale,tile*spriteScale,-tile/2,-tile/2,tile,tile);
@@ -315,12 +328,12 @@
       cancelAnimationFrame(frame);
       last=0;
       if(document.hidden||reduced.matches)return;
-      resizeSurface();
+      needsSize=true;
       frame=requestAnimationFrame(draw);
     }
     reduced.addEventListener('change',sync);
     document.addEventListener('visibilitychange',sync);
-    window.addEventListener('resize',sync);
+    window.addEventListener('resize',()=>{needsSize=true;});
     sync();
   }
   startSakura();
