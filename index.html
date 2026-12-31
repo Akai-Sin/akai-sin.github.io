@@ -15,14 +15,14 @@
 .sakura{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;user-select:none}
 .sakura i{position:absolute;left:var(--x);top:-24px;width:var(--size);height:calc(var(--size) * .76);opacity:0;will-change:transform,opacity}
 /* Only the petal face tilts. Its soft halo stays parallel to the screen. */
-.sakura i::before{content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:calc(var(--size) + 18px);aspect-ratio:1;background:radial-gradient(circle closest-side,#ffc8dd9c,#ffc8dd59 37%,#ffc8dd17 72%,transparent)}
+.sakura i::before{content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:calc(var(--size) + 10px);aspect-ratio:1;background:radial-gradient(circle closest-side,#ffc8dd60,#ffc8dd36 37%,#ffc8dd0e 72%,transparent)}
 .sakura i>span{position:absolute;inset:0;border-radius:80% 12% 76% 45% / 76% 22% 80% 45%;background:linear-gradient(135deg,#FFF5F8 2%,#FFD6E4 48%,#EEA9C1 100%);box-shadow:inset 0 0 2px #fff7}
 .sakura i>span::after{content:"";position:absolute;inset:24% 22% 28% 26%;border-left:1px solid #fff5;border-radius:50%;transform:rotate(38deg)}
 .sakura i.falling{animation:sakura-fall var(--duration) linear var(--delay) 1 both}
 .sakura i.falling>span{animation:sakura-tilt var(--duration) linear var(--delay) 1 both}
 @keyframes sakura-tilt{0%,100%{transform:rotateY(0deg)}25%{transform:rotateY(55deg)}50%{transform:rotateY(125deg)}75%{transform:rotateY(35deg)}}
 @keyframes sakura-fall{0%{transform:translate3d(0,-10px,0) rotate(-20deg);opacity:0}3%{opacity:.64}25%{transform:translate3d(calc(var(--drift) * .65),26vh,0) rotate(calc(var(--spin) * .25))}50%{transform:translate3d(calc(var(--drift) * .15),52vh,0) rotate(calc(var(--spin) * .5));opacity:.70}75%{transform:translate3d(calc(var(--drift) * .85),78vh,0) rotate(calc(var(--spin) * .75))}90%{opacity:.54}100%{transform:translate3d(var(--drift),calc(100vh + 48px),0) rotate(var(--spin));opacity:0}}
-[data-theme=light] .sakura i::before{background:radial-gradient(circle closest-side,#f491b673,#f491b640 37%,#f491b611 72%,transparent)}
+[data-theme=light] .sakura i::before{background:radial-gradient(circle closest-side,#f491b647,#f491b628 37%,#f491b60a 72%,transparent)}
 [data-theme=light] .sakura i>span{background:linear-gradient(135deg,#FFF0F5,#F7BDD0 60%,#E79AB6)}
 
 @media(prefers-reduced-motion:reduce){.sakura{display:none}}
