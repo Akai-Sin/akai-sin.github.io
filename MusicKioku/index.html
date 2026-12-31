@@ -947,11 +947,12 @@ const beginPreview=stagePreview();
 
 // Cache the original soft-edged shapes instead of blurring every particle on every frame.
 const sheet=document.createElement('canvas');
-const tile=40,capacity=110;
-sheet.width=tile*16;
-sheet.height=tile*Math.ceil(capacity*2/16);
+const tile=40,capacity=110,spriteScale=3;
+sheet.width=tile*16*spriteScale;
+sheet.height=tile*Math.ceil(capacity*2/16)*spriteScale;
 const brush=sheet.getContext('2d');
-brush.shadowBlur=8;
+brush.scale(spriteScale,spriteScale);
+brush.shadowBlur=8*spriteScale;
 function sprite(id,radius,petal,color){
  const sx=(id%16)*tile,sy=Math.floor(id/16)*tile;
  brush.fillStyle=brush.shadowColor=color;
@@ -1007,10 +1008,24 @@ if(document.hidden){
  document.addEventListener('visibilitychange',startIntro,{once:true});
 }else startIntro();
 
+// Keep simulation coordinates in CSS pixels and limit the high-DPI buffer on large screens.
+let skyWidth=0,skyHeight=0;
+function resizeSurface(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!w||!h)return;
+ const scale=Math.min(devicePixelRatio||1,3,Math.max(1,Math.sqrt(5000000/(w*h))));
+ const width=Math.round(w*scale),height=Math.round(h*scale);
+ if(w===skyWidth&&h===skyHeight&&canvas.width===width&&canvas.height===height)return;
+ skyWidth=w;skyHeight=h;
+ canvas.width=width;canvas.height=height;
+ ctx.setTransform(width/w,0,0,height/h,0,0);
+ ctx.imageSmoothingEnabled=true;
+ ctx.imageSmoothingQuality='medium';
+}
 let mode=1,frame;
 function draw(time=performance.now()){
  cancelAnimationFrame(frame);
- const w=canvas.width,h=canvas.height;
+ const w=skyWidth,h=skyHeight;
  ctx.clearRect(0,0,w,h);
  if(mode===3||document.hidden)return;
  if(mode===2){
@@ -1032,16 +1047,14 @@ function draw(time=performance.now()){
   ctx.rotate(rotation);
   ctx.globalAlpha=alpha*mix;
   const {sx,sy}=shapes[mode];
-  ctx.drawImage(sheet,sx,sy,tile,tile,-tile/2,-tile/2,tile,tile);
+  ctx.drawImage(sheet,sx*spriteScale,sy*spriteScale,tile*spriteScale,tile*spriteScale,-tile/2,-tile/2,tile,tile);
   ctx.restore();
  }
  if(!reduce.matches)frame=requestAnimationFrame(draw);
 }
 function sizeSky(){
  centerX=innerWidth/2;centerY=innerHeight/2;
- const w=canvas.clientWidth,h=canvas.clientHeight;
- if(canvas.width===w&&canvas.height===h)return;
- canvas.width=w;canvas.height=h;
+ resizeSurface();
  draw();
 }
 sizeSky();
